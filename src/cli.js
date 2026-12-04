@@ -4,8 +4,7 @@ import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync, copyFi
 import { homedir, tmpdir } from 'node:os';
 import { join, resolve, dirname, basename, relative, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { spawn } from 'node:child_process';
-import { parseArgs, parseScale } from './args.js';
+import { parseArgs, parseScale, parseTime } from './args.js';
 import { handleSignals } from './machine.js';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -142,6 +141,7 @@ const CMD_HELP = {
   captions: 'givemotion captions captions.json|captions.srt [--words 5] [--json]\n  Prints the caption pages the captions block will show (times and words), so you can pick --words before rendering.\n  Guide: references/media-audio.md in the givemotion skill.',
   audio: 'givemotion audio music.mp3 [--json] [--fps 30]\n  Prints tempo (BPM), beat times, downbeats (bar starts), big hits and loudness per second, so you can plan cuts on the beat.\n  Guide: references/media-audio.md in the givemotion skill.',
   inspect: 'givemotion inspect [file.html]\n  Prints JSON: width, height, fps, duration, frames, clips (selector, start, end), transitions, media, issues.\n  --at 12.3 [--el "#logo"]   Where elements are at that moment (screen box, opacity, transform, visible), and which clips are on screen with their local time.\n  --at 2 --to 3 --el "#logo" [--every 1f]   One element over time, frame by frame (position, size, opacity).\n  --data f.json / --props \'{…}\'   Data for {{data.…}}',
+  review: 'givemotion review [file.html] [-o dir] [--brief brief.md] [--json]\n  The video as a viewer sees it, in one folder: overview.png, holds.png (the frames people read), motion strips,\n  beats.png (with brief.md next to the page, or --brief), and the check report. Guide: references/review.md in the skill.',
   dev: 'givemotion dev [file.html] [--port 4400] [--open] [--data f.json] [--props \'{…}\']',
   init: 'givemotion init [dir] [--force]\n  Starter video plus the skill pack (.claude/skills/givemotion, .agents/skills/givemotion, AGENTS.md).',
   skill: 'givemotion skill [dir]\n  Installs the skill pack (SKILL.md + references/) to .claude/skills/givemotion (Claude Code) and\n  .agents/skills/givemotion (Codex), and adds a givemotion section to AGENTS.md (Cursor and other agents).\n  Run it again after updating givemotion; `givemotion doctor` says when the installed pack is older.',
@@ -159,6 +159,7 @@ async function main() {
   const argv = process.argv.slice(2);
   const cmd = argv[0] && !argv[0].startsWith('-') ? argv[0] : (argv.includes('--version') || argv.includes('-v') ? 'version' : 'help');
   const args = parseArgs(cmd === argv[0] ? argv.slice(1) : argv, { boolean: BOOLS, alias: { o: 'output', out: 'output', t: 'time', w: 'workers', q: 'quality', h: 'help', f: 'format' } });
+  mainArgs = args;
   if (args.help && cmd !== 'help') return console.log(CMD_HELP[cmd] || HELP);
   // an option the command does not read is easy to miss (snapshot --at 1,2 used to give the automatic times): say so.
   // What a command reads is taken from its own code (and commonOpts when it uses it), so this list never goes stale.
@@ -173,7 +174,8 @@ async function main() {
     for (const k of Object.keys(args)) {
       if (known.has(k)) continue;
       const near = [...known].filter((x) => x !== '_' && (x.startsWith(k.slice(0, 3)) || k.startsWith(x.slice(0, 3)) || (k === 'at' && x === 'times')));
-      process.stderr.write(`givemotion ${cmd}: unknown option ${flag(k)}, ignored${near.length ? ` (did you mean ${near.slice(0, 3).map(flag).join(', ')}?)` : ''}. See givemotion ${cmd} --help.\n`);
+      const msg = `givemotion ${cmd}: unknown option ${flag(k)}, ignored${near.length ? ` (did you mean ${near.slice(0, 3).map(flag).join(', ')}?)` : ''}. See givemotion ${cmd} --help.`;
+      process.stderr.write(args.progress === 'json' ? JSON.stringify({ event: 'warning', code: 'unknown-option', message: msg }) + '\n' : msg + '\n');
     }
   }
   switch (cmd) {
@@ -232,8 +234,8 @@ async function cmdRender(args) {
   if (args.cacheKey === true) return fail(new Error('--cache-key needs a name.'), args);
   try {
     const summary = await render(inputOf(args), {
-      ...commonOpts(args), output: out, format: args.format, quality: args.quality, crf: args.crf != null ? +args.crf : undefined, codec: args.codec,
-      hardware: args.hardware, workers: args.workers ? +args.workers : undefined, frames: args.frames, transparent: args.transparent, muted: args.muted,
+      ...commonOpts(args), output: out, format: args.format, quality: args.quality, crf: args.crf != null ? args.crf : undefined, codec: args.codec,
+      hardware: args.hardware, workers: args.workers != null ? args.workers : undefined, frames: args.frames, transparent: args.transparent, muted: args.muted,
       motionBlur: args.noMotionBlur ? 'off' : args.motionBlur, shutter: args.shutter != null ? +args.shutter : undefined, force: args.force, quiet: args.quiet || args.json || !!jsonl,
       noReuse: args.reuse === false, lossless: args.lossless, redo: args.redo, cache: args.cache, cacheDir: args.cacheDir, cacheKey: args.cacheKey != null ? String(args.cacheKey) : undefined,
       ...(jsonl ? { onProgress: (p) => jsonl({ event: 'progress', ...p }), log: (message) => jsonl({ event: 'log', message: String(message) }) } : {}),
@@ -248,7 +250,7 @@ async function cmdRender(args) {
     }
   } catch (e) {
     if (jsonl) { jsonl({ event: 'error', message: e.message, issues: e.issues ? e.issues.filter((i) => i.severity === 'error') : undefined }); if (!args.json) { process.exitCode = 1; return; } }
-    fail(e, args);
+    fail(e, jsonl ? { ...args, progress: null } : args); // (the error event is already out)
   }
 }
 function defaultOut(input, format) {
@@ -257,17 +259,21 @@ function defaultOut(input, format) {
 }
 
 async function cmdStill(args) {
-  const { stills, openComposition } = await import('./render.js');
+  const { stills } = await import('./render.js');
   try {
     const opts = commonOpts(args);
     const out = resolve(args.output || 'still.png');
     const fmt = /\.jpe?g$/i.test(out) ? 'jpeg' : 'png';
-    let t = args.time != null ? parseFloat(args.time) : 0;
-    if (args.frame != null) {
+    // -t 1.5 / 1.5s, or -t 45f / --frame 45 (frames need the frame rate, read from the page)
+    const frame = args.frame != null ? args.frame : args.time != null && /f\s*$/i.test(String(args.time)) ? String(args.time).replace(/f\s*$/i, '') : null;
+    let t = args.time != null && frame == null ? parseTime(args.time, null, '-t') : 0;
+    if (frame != null) {
+      if (!/^\s*\d+\s*$/.test(String(frame))) throw new Error(`Bad frame "${frame}": use a whole frame number (--frame 45 or -t 45f).`);
       const { inspect } = await import('./api.js');
       const info = await inspect(inputOf(args), opts);
-      t = +args.frame / info.fps;
+      t = +frame / info.fps;
     }
+    if (t < 0) throw new Error(`Bad time ${t}: use a time inside the video.`);
     const r = await stills(inputOf(args), [t], { ...opts, format: fmt, transparent: args.transparent });
     mkdirSync(dirname(out), { recursive: true });
     writeFileSync(out, r.buffers[0]);
@@ -325,8 +331,12 @@ async function cmdInspect(args) {
   if (args.at != null) {
     // Where elements are at one moment: rect on screen, opacity, transform, visible or not.
     const { openComposition } = await import('./render.js');
-    const ctx = await openComposition(inputOf(args), { ...commonOpts(args), mode: 'render' });
+    let ctx;
     try {
+      ctx = await openComposition(inputOf(args), { ...commonOpts(args), mode: 'render' });
+      const fpsI = ctx.info.fps;
+      args.at = parseTime(args.at, fpsI, '--at');
+      if (args.to != null) args.to = parseTime(args.to, fpsI, '--to');
       const sel = args.el || args.selector || '[data-start],[data-duration],[data-morph],h1,h2,h3';
       if (args.to != null) {
         // a strip of values over time for one element: x, y, size, opacity per frame
@@ -352,7 +362,7 @@ async function cmdInspect(args) {
       const T = +args.at, r3 = (x) => Math.round(x * 1000) / 1000;
       const clips = (ctx.info.clips || []).filter((c) => T >= c.start && T < c.end).map((c) => ({ selector: c.selector, start: r3(c.start), end: r3(c.end), local: r3(T - c.start) }));
       console.log(JSON.stringify({ time: T, clips, elements: r, ...(logs.length ? { logs } : {}) }, null, 2));
-    } catch (e) { fail(e, args); } finally { await ctx.page.close(); await ctx.server.close(); }
+    } catch (e) { fail(e, args); } finally { if (ctx) { await ctx.page.close(); await ctx.server.close(); } }
     return;
   }
   try {
@@ -643,9 +653,12 @@ async function cmdClean() {
 
 function shortPath(p) { const r = relative(process.cwd(), p); return r && !r.startsWith('..') ? r : p; }
 
-function fail(e, args) {
+let mainArgs = null;
+function fail(e, args = mainArgs) {
+  // (--progress json promises JSON lines only on stderr)
+  if (args && args.progress === 'json') process.stderr.write(JSON.stringify({ event: 'error', message: e.message }) + '\n');
   if (args && args.json) console.log(JSON.stringify({ ok: false, error: e.message, issues: e.issues || undefined }, null, 2));
-  else console.error(`✖ ${e.message}`);
+  else if (!(args && args.progress === 'json')) console.error(`✖ ${e.message}`);
   if (process.env.GIVEMOTION_DEBUG) console.error(e.stack);
   process.exitCode = 1;
 }

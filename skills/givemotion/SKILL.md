@@ -149,4 +149,4 @@ Also built in (tables in `references/api.md`): `data-enter`/`data-exit` presets,
 | Render options, transparency, cache | `references/output.md` |
 | Reviewing frames, learning from a reference video | `references/review.md` |
 | A check code | `references/check-codes.md` |
-| Motion principles in depth (optional) | `references/motion-design.md`; genre structures in `references/genres/` |
+| Motion principles, genres, looks | `references/motion-design.md`, `references/genres/`, `references/styles.md` |

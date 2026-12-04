@@ -142,7 +142,7 @@ export interface RenderOptions extends OpenOptions {
   noReuse?: boolean;
   /** No audio track. */
   muted?: boolean;
-  /** "auto" (default in natural motion: a smear on what moves fast), "off", or sub-frames per frame (e.g. 8). */
+  /** "off" (default: every frame sharp), "auto" (a smear on what moves fast), or sub-frames per frame (e.g. 8). */
   motionBlur?: 'off' | 'auto' | number | string;
   /** Motion blur shutter, 0-1 (default 0.5). */
   shutter?: number;
@@ -314,9 +314,13 @@ export declare class FramePage {
   open(url: string, config: Record<string, any>): Promise<CompositionInfo>;
   evaluate(expression: string, opts?: { timeoutMs?: number }): Promise<any>;
   setViewport(width: number, height: number): Promise<void>;
+  /** Seek to t seconds. A page animated by timers or requestAnimationFrame is opened again to go back in time. */
   seek(t: number): Promise<any>;
+  /** Run a script now and again each time the page is opened again (reopen). */
+  install(name: string, source: string): Promise<any>;
+  /** Open the same composition again (a fresh history), with what install() put on it. */
+  reopen(): Promise<CompositionInfo>;
   capture(format?: 'png' | 'jpeg', quality?: number): Promise<Buffer>;
-  /** Drop what Chrome kept from earlier paints, so the next capture draws everything fresh. */
   /** Drop the paint state of earlier frames (only: just the layers holding animated text). True if anything was reset. */
   resetPaint(only?: boolean): Promise<boolean>;
   close(): Promise<void>;
@@ -333,6 +337,8 @@ export interface Composition {
   file: string;
   root: string;
   rel: string;
+  /** Script that tells the page its videos' lengths (installed on every page of this composition), or null. */
+  durScript?: string | null;
 }
 
 /** Render a composition to a video, a GIF, PNG frames or just its soundtrack. */

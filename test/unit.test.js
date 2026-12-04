@@ -479,3 +479,29 @@ Hold the lock-up.`;
   assert.deepEqual(b[1].moments, [6]);
   assert.match(b[2].text, /lock-up/);
 });
+
+test('parseTime: seconds and frames, errors for anything else', async () => {
+  const { parseTime } = await import('../src/args.js');
+  assert.equal(parseTime('1.5', 30, '--at'), 1.5);
+  assert.equal(parseTime('1.5s', 30, '--at'), 1.5);
+  assert.equal(parseTime('45f', 30, '--at'), 1.5);
+  assert.equal(parseTime(2, 30, '--at'), 2);
+  assert.throws(() => parseTime('abc', 30, '--at'), /Bad --at "abc"/);
+  assert.throws(() => parseTime('', 30, '--at'), /Bad --at/);
+  assert.throws(() => parseTime('45f', null, '-t'), /frame rate/);
+});
+
+test('server: other websites cannot load files or frame pages (Sec-Fetch-Site), links still open', async () => {
+  const d = mkdtempSync(join(TMP, 'xs-'));
+  writeFileSync(join(d, 'index.html'), '<!doctype html><html><body>hi</body></html>');
+  const s = await startServer({ root: d });
+  try {
+    const u = new URL(s.url('index.html'));
+    const get = (headers) => new Promise((ok, no) => http.get({ host: u.hostname, port: u.port, path: u.pathname, headers }, (r) => { r.resume(); ok(r.statusCode); }).on('error', no));
+    assert.equal(await get({}), 200);
+    assert.equal(await get({ 'sec-fetch-site': 'same-origin', 'sec-fetch-dest': 'script' }), 200);
+    assert.equal(await get({ 'sec-fetch-site': 'cross-site', 'sec-fetch-mode': 'no-cors', 'sec-fetch-dest': 'script' }), 403);
+    assert.equal(await get({ 'sec-fetch-site': 'cross-site', 'sec-fetch-mode': 'navigate', 'sec-fetch-dest': 'iframe' }), 403);
+    assert.equal(await get({ 'sec-fetch-site': 'cross-site', 'sec-fetch-mode': 'navigate', 'sec-fetch-dest': 'document' }), 200);
+  } finally { await s.close(); }
+});

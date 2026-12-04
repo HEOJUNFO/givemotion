@@ -1,7 +1,7 @@
 // `givemotion dev`: live preview studio.
 import { spawn } from 'node:child_process';
 import { platform } from 'node:os';
-import { resolveInput } from './render.js';
+import { resolveInput, dataFor } from './render.js';
 import { startServer } from './server.js';
 
 /**
@@ -9,7 +9,8 @@ import { startServer } from './server.js';
  * @param {{ port?: number, open?: boolean, data?: any }} [opts]
  */
 export async function dev(input, { port, open, data } = {}) {
-  const { root, rel } = resolveInput(input);
+  const { file, root, rel } = resolveInput(input);
+  data = dataFor(file, data);
   let srv;
   for (const p of port ? [port] : [4400, 4401, 4402, 4403, 0]) {
     try { srv = await startServer({ root, studio: true, port: p, data: data ?? null }); break; } catch (e) { if (port) throw e; }

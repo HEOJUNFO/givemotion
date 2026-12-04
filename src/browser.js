@@ -1,6 +1,6 @@
 // Finding, installing and launching Chrome, plus a Page that renders frames.
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, statSync, chmodSync, createWriteStream, rmSync } from 'node:fs';
-import { join, dirname } from 'node:path';
+import { join } from 'node:path';
 import { homedir, platform, arch, tmpdir } from 'node:os';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { pipeline } from 'node:stream/promises';
@@ -83,6 +83,10 @@ export async function installChrome({ log = console.error } = {}) {
   // A fresh private folder: a fixed name in a shared /tmp could be planted by another user.
   const tmp = mkdtempSync(join(tmpdir(), 'gm-chrome-'));
   const zip = join(tmp, 'chrome.zip');
+  // only Google's download host, over https (the list itself came over https from Google)
+  let host = '';
+  try { const du = new URL(dl.url); host = du.protocol === 'https:' ? du.hostname : ''; } catch (e) {}
+  if (host !== 'storage.googleapis.com' && !host.endsWith('.storage.googleapis.com')) throw new Error(`Unexpected Chrome download address: ${dl.url}`);
   const r = await fetch(dl.url);
   if (!r.ok) throw new Error(`Download failed (${r.status}): ${dl.url}`);
   await pipeline(Readable.fromWeb(/** @type {any} */ (r.body)), createWriteStream(zip));
@@ -173,6 +177,8 @@ export class FramePage {
   async start() {
     const { chrome } = this.opts;
     let want = this.opts.capture || 'auto';
+    if (!['auto', 'beginframe', 'screenshot'].includes(want)) throw new Error(`Bad --capture "${want}": use auto, beginframe or screenshot.`);
+    if (want === 'beginframe' && platform() === 'darwin') throw new Error('--capture beginframe does not work on macOS (Chrome does not support it there). Leave --capture out, or use --capture screenshot.');
     if (want === 'auto') want = chrome.kind === 'shell' && platform() !== 'darwin' ? 'beginframe' : 'screenshot';
     try {
       await this._launch(want);
@@ -338,6 +344,7 @@ export class FramePage {
   }
   async open(url, config) {
     const s = this.s;
+    this._url = url; this._config = config;
     this.stuck = null;
     this.lastSeek = null;
     this.interval = 1000 / (config.fps || 30);
@@ -362,8 +369,33 @@ export class FramePage {
   async setViewport(width, height) {
     await this.s('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: this.opts.scale || 1, mobile: false });
   }
-  /** Seek to time t (seconds). Returns {dirty, needsReload}. */
+  /**
+   * Run a script in the page now and again whenever the page is opened again (reopen): helpers and settings the
+   * caller put on window. A second install under the same name replaces the first.
+   * @param {string} name
+   * @param {string} source
+   */
+  async install(name, source) {
+    (this._installs || (this._installs = new Map())).set(name, source);
+    return this.evaluate(source);
+  }
+  /** Open the same composition again: a fresh page history, with what install() put on it. */
+  async reopen() {
+    if (!this._url) throw new Error('Internal: reopen before open.');
+    const info = await this.open(this._url, this._config);
+    for (const src of (this._installs || new Map()).values()) await this.evaluate(src);
+    return info;
+  }
+  /**
+   * Seek to time t (seconds). Returns {dirty, needsReload}. A page whose look depends on its history (timers,
+   * requestAnimationFrame: GSAP, anime.js, setInterval) cannot go back in time: it is opened again and played up to t,
+   * so the frame is the one a straight run gives.
+   */
   async seek(t) {
+    this.lastSeek = t;
+    const r = await this.evaluate(`gm.seek(${t})`);
+    if (!(r && r.needsReload)) return r;
+    await this.reopen();
     this.lastSeek = t;
     return this.evaluate(`gm.seek(${t})`);
   }

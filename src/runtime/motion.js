@@ -862,6 +862,16 @@
           const s = start + offs[i] + (jit ? jit[i].off : 0);
           const it = { el, i, n: targets.length, type: op.type, start: s, dur, rep, rd, yoyo: !!timing.yoyo, ease: gm.easing(timing.ease), props: {}, onUpdate: timing.onUpdate || null, immediate: op.type !== 'to' && timing.immediateRender !== false, irAuto: timing.immediateRender == null, natural0: nat, seq: this.items.length };
           for (const k of keys) it.props[k] = { from: fromProps && k in fromProps ? evalVal(fromProps[k], i, el, targets, rnd) : undefined, to: toProps && k in toProps ? evalVal(toProps[k], i, el, targets, rnd) : undefined };
+          // x: '240%' means 240% of the element's own width (as in GSAP), not 240 px: it becomes xPercent (y: yPercent)
+          for (const k of ['x', 'y']) {
+            const sp = it.props[k], pk = k + 'Percent';
+            if (!sp || it.props[pk]) continue;
+            const pc = (v) => (typeof v === 'string' && /^\s*[-+]?(?:\d*\.\d+|\d+\.?\d*)%\s*$/.test(v) ? parseFloat(v) : null);
+            const f = pc(sp.from), t = pc(sp.to);
+            if ((f == null && t == null) || (sp.from !== undefined && f == null) || (sp.to !== undefined && t == null)) continue;
+            it.props[pk] = { from: f ?? undefined, to: t ?? undefined };
+            delete it.props[k];
+          }
           if (natE) { it.natural = true; it.ease = entrance ? I.physEase(0.8) : exit ? exitEase : I.moveEase(0.7); it.easeSoft = entrance ? I.physEase(1) : exit ? exitEase : I.moveEase(1); }
           if (arc) { it.arc = arc; it.arcDefault = timing.arc == null; }
           if (nat) {
@@ -1050,6 +1060,19 @@
             prev = to;
           }
           if (segs.some((sg) => sg.it.natural)) naturalChain(k, segs);
+          // A to() that starts while the tween before it on the same property still runs ('-=0.3' on the next move)
+          // starts from where that tween is at that moment, not from its end value (the element jumped at the
+          // hand-over, 159 px in one frame). Numbers only (x, y, scale, rotate, opacity...).
+          for (let i = 1; i < segs.length; i++) {
+            const sg = segs[i], pv = segs[i - 1], pit = pv.it;
+            if (sg.it.type !== 'to' || sg.chained || k === 'morph' || pit.rep || pit.yoyo || !(pit.dur > 0)) continue;
+            const p = (sg.it.start - pit.start) / pit.dur;
+            if (!(p > 1e-9 && p < 1 - 1e-9)) continue;
+            const v = pv.interp((pv.ease || pit.ease)(p));
+            if (typeof v !== 'number' || typeof sg.to !== 'number' || typeof sg.from !== 'number') continue;
+            sg.from = v;
+            sg.interp = makeInterp(v, sg.to, k);
+          }
         }
         // arcs: the path bends up like a thrown object, by `arc` x the horizontal distance at the middle of the move
         // (straight vertical moves stay straight). Not on a move that carries speed into the next one (a default arc).

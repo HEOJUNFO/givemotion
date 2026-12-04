@@ -18,11 +18,12 @@
 - Layout:
   - `src/runtime/runtime.js` — injected into every page: virtual clock, clips/sequences, seeking animations, enter/exit, split/count/type, media, `window.gm`.
   - `src/runtime/preset.css` — injected first; easings, keyframes, `.scene`, built-in font faces.
-  - `src/runtime/motion.js` — timeline, camera, paths, shapes, morph, burst. `src/runtime/sketch.js` — `data-sketch`, `gm.sketch`, `gm.connect`, `gm.rect`, `data-anchor` (labels that follow their shapes), travel along a connect arrow. `src/runtime/chart.js` — `gm.chart.line` (live line charts: head, callouts pinned to points, rescaling axis). `src/runtime/fonts/` — bundled OFL fonts (Inter, JetBrains Mono, Playfair Display, Space Grotesk, Bebas Neue, Caveat; list them in `THIRD_PARTY_NOTICES.md` when adding one).
+  - `src/runtime/motion.js` — timeline, camera, paths, shapes, morph, burst. `src/runtime/sketch.js` — `data-sketch`, `gm.sketch`, `gm.connect`, `gm.rect`, `data-anchor` (labels that follow their shapes), travel along a connect arrow. `src/runtime/chart.js` — `gm.chart.line` (live line charts: head, callouts pinned to points, rescaling axis). `src/runtime/fonts/` — bundled OFL fonts (Inter, JetBrains Mono, Playfair Display, Space Grotesk, Bebas Neue, Caveat, Nunito; list them in `THIRD_PARTY_NOTICES.md` when adding one).
   - `src/server.js` — local server: runtime injection, `<gm-include>`, `{{data.*}}`, video frame extraction.
   - `src/browser.js`, `src/cdp.js` — Chrome discovery/install, CDP over a pipe, beginFrame/screenshot capture.
   - `src/render.js`, `src/ffmpeg.js` — workers, fixed 1-2 s parts kept in `.gm-parts/` with fingerprints (only changed parts re-render), encoding, concat, audio mix.
   - `src/analyze.js` — `givemotion analyze`: shots, transitions, camera, pacing, palette, sheets of any video file.
+  - `src/parts.js` — what each render part depends on (fingerprints). `src/machine.js` — the browser budget shared between givemotion processes, cleanup on exit. `src/review.js` — `givemotion review`. `src/bundle.js` — `givemotion bundle`; `src/player/gm-player.js` — the `<gm-player>` embed. `src/dev.js` — `givemotion dev`. `src/words.js` — `givemotion words` (word timings). `src/audio-cli.js` — `givemotion audio` (tempo, beats); `src/runtime/audio.js` — `gm.audio`. `src/bench.js` — `givemotion bench`.
   - `src/check.js` — checker + snapshot contact sheets. `src/studio/` — preview UI.
   - `blocks/` — copyable HTML blocks (header comment = docs). `examples/`, `templates/`.
   - `skills/givemotion/` — the agent skill pack (see below). `.claude-plugin/` — Claude Code plugin and marketplace manifests (the repo root is the plugin; its skill is `skills/givemotion`).

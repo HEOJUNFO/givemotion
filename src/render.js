@@ -26,14 +26,17 @@ export function formatFromOutput(out, fmt) {
   return 'mp4';
 }
 
-function parseRange(range, fps, totalFrames) {
+function parseRange(range, fps, totalFrames, flag = '--frames') {
   if (!range) return [0, totalFrames];
   // "a-b" in frames, or "1.5s-3s" in seconds
   const m = /^\s*([\d.]+)(s?)\s*[-:]\s*([\d.]*)(s?)\s*$/.exec(String(range));
-  if (!m) throw new Error(`Bad --frames range "${range}". Use "0-90" (frames) or "1.5s-4s" (seconds).`);
+  if (!m) throw new Error(`Bad ${flag} range "${range}". Use "0-90" (frames) or "1.5s-4s" (seconds).`);
   const a = m[2] ? Math.round(parseFloat(m[1]) * fps) : parseInt(m[1], 10);
   const b = m[3] === '' ? totalFrames : (m[4] ? Math.round(parseFloat(m[3]) * fps) : parseInt(m[3], 10));
-  return [Math.max(0, a), Math.min(totalFrames, Math.max(a + 1, b))];
+  // (past the end gave a cryptic ffmpeg error; an inverted range rendered one frame)
+  if (a >= totalFrames) throw new Error(`Bad ${flag} range "${range}": the video has ${totalFrames} frames (0-${totalFrames - 1}).`);
+  if (m[3] !== '' && b <= a) throw new Error(`Bad ${flag} range "${range}": the end must be after the start.`);
+  return [Math.max(0, a), Math.min(totalFrames, b)];
 }
 
 /**
@@ -123,19 +126,18 @@ function defaultWorkers(totalFrames, pixels = 1920 * 1080) {
  */
 export async function openComposition(input, opts = {}) {
   opts = { ...opts, scale: parseScale(opts.scale) };
+  // (a negative or zero frame rate hung the render; a bad size reached Chrome)
+  if (opts.fps != null && !(Number.isFinite(+opts.fps) && +opts.fps >= 1 && +opts.fps <= 240)) throw new Error(`Bad frame rate "${opts.fps}": use a number from 1 to 240 (e.g. --fps 30).`);
+  for (const k of ['width', 'height']) if (opts[k] != null && !(Number.isInteger(+opts[k]) && +opts[k] >= 2 && +opts[k] <= 7680)) throw new Error(`Bad ${k} "${opts[k]}": use a whole number of pixels, 2 to 7680.`);
   const { file, root, rel } = resolveInput(input);
-  // No --data and the page has no data of its own: use data.json next to the HTML if there is one.
-  if (opts.data == null && /\.html?$/i.test(file)) {
-    const dj = join(dirname(file), 'data.json');
-    if (existsSync(dj) && !/id=["']gm-data["']/i.test(readFileSync(file, 'utf8'))) { try { opts = { ...opts, data: JSON.parse(readFileSync(dj, 'utf8')) }; } catch (e) { throw new Error(`data.json next to the composition is not valid JSON: ${e.message}`); } }
-  }
+  opts = { ...opts, data: dataFor(file, opts.data) };
   const chrome = await ensureChrome({ chrome: opts.chrome, log: opts.log });
   const server = await startServer({ root, maxW: 3840, maxH: 2160, data: opts.data ?? null });
   const config = { mode: opts.mode || 'render', seed: opts.seed ?? 1, data: opts.data ?? null, fps: opts.fps, width: opts.width, height: opts.height };
   const url = server.url(rel);
   // First page discovers size; reopen at the right size if needed.
   const page = new FramePage({ chrome, width: opts.width || 1920, height: opts.height || 1080, scale: opts.scale || 1, capture: opts.capture, gl: opts.gl, transparent: opts.transparent, timeoutMs: opts.timeoutMs, verbose: opts.verbose, onConsole: opts.onConsole });
-  let info;
+  let info, durScript = null;
   try {
     await page.start();
     info = await page.open(url, config);
@@ -144,13 +146,30 @@ export async function openComposition(input, opts = {}) {
       await page.setViewport(info.width, info.height);
       info = await page.evaluate('gm.inspect()');
     }
+    // Videos' real lengths (the page cannot know them before they load): a <video loop> plays its second pass in
+    // stills, snapshot and check too, not only in a render. Files that cannot be read are reported by render and check.
+    durScript = videoDurations(root, info);
+    if (durScript) await page.install('durations', durScript);
   } catch (e) {
     // do not leave Chrome and the server running (the process would never exit)
     await page.close().catch(() => {});
     await server.close().catch(() => {});
     throw e;
   }
-  return { page, info, server, chrome, url, config, file, root, rel };
+  return { page, info, server, chrome, url, config, file, root, rel, durScript };
+}
+
+/**
+ * The data a composition gets: what was passed, or with none passed and no data of the page's own (a gm-data script),
+ * data.json next to the HTML if there is one. Render, check, dev and bundle all use this rule.
+ * @param {string} file
+ * @param {any} data
+ */
+export function dataFor(file, data) {
+  if (data != null || !/\.html?$/i.test(file)) return data;
+  const dj = join(dirname(file), 'data.json');
+  if (!existsSync(dj) || /id=["']gm-data["']/i.test(readFileSync(file, 'utf8'))) return data;
+  try { return JSON.parse(readFileSync(dj, 'utf8')); } catch (e) { throw new Error(`data.json next to the composition is not valid JSON: ${e.message}`); }
 }
 
 /**
@@ -163,11 +182,28 @@ export async function openWorker(ctx, opts) {
   try {
     await page.start();
     await page.open(ctx.url, ctx.config);
+    if (ctx.durScript) await page.install('durations', ctx.durScript);
   } catch (e) {
     await page.close().catch(() => {});
     throw e;
   }
   return page;
+}
+
+/**
+ * A script that tells the page how long its videos are (probed with ffprobe), or null when it has none.
+ * @param {string} root
+ * @param {any} info
+ */
+function videoDurations(root, info) {
+  const d = {};
+  for (const m of info.media || []) {
+    if (m.kind !== 'video') continue;
+    const file = safeJoin(root, decodeURIComponent(String(m.src).split('?')[0]));
+    const p = file && existsSync(file) ? probe(file) : null;
+    if (p && p.duration) d[m.src] = p.duration;
+  }
+  return Object.keys(d).length ? `(() => { const d = ${JSON.stringify(d)}; gm.__setVideoDurations && gm.__setVideoDurations(d); })()` : null;
 }
 
 async function prepareMedia(ctx, page) {
@@ -236,6 +272,15 @@ export async function render(input, opts = {}) {
   phase('open');
   const out = resolve(opts.output || 'out.mp4');
   const format = formatFromOutput(out, opts.format);
+  // -o one.png made a folder named one.png full of frames
+  if (format === 'png' && /\.png$/i.test(out) && !out.includes('%')) throw new Error(`-o ${basename(out)} would render every frame into a folder of that name. For one frame: givemotion still -t <seconds> -o ${basename(out)}. For all frames: -o frames/ (or frames/%04d.png).`);
+  // (an unknown quality or codec was silently replaced by the default; a bad --crf reached ffmpeg)
+  if (opts.quality != null && !['draft', 'standard', 'high', 'max'].includes(opts.quality)) throw new Error(`Bad quality "${opts.quality}": use draft, standard, high or max.`);
+  if (opts.codec != null && !['h264', 'h265', 'hevc', 'av1'].includes(opts.codec)) throw new Error(`Bad codec "${opts.codec}": use h264, h265 or av1 (MP4).`);
+  if (opts.crf != null && !(Number.isInteger(+opts.crf) && +opts.crf >= 0 && +opts.crf <= 63)) throw new Error(`Bad --crf "${opts.crf}": use a whole number from 0 (best) to 63.`);
+  if (opts.crf != null) opts = { ...opts, crf: +opts.crf };
+  if (opts.workers != null && !(Number.isInteger(+opts.workers) && +opts.workers >= 1)) throw new Error(`Bad --workers "${opts.workers}": use a whole number, 1 or more.`);
+  if (opts.workers != null) opts = { ...opts, workers: +opts.workers };
   const info = format === 'png' ? null : requireFfmpeg();
   const q = qualitySettings(opts.quality);
   const transparent = !!opts.transparent;
@@ -265,6 +310,7 @@ export async function render(input, opts = {}) {
   try {
     const comp = ctx.info;
     const size = scaledSize(comp.width, comp.height, opts.scale, format);
+    if (['mp4', 'mkv', 'mov'].includes(format) && (size.width % 2 || size.height % 2)) throw new Error(`The video is ${size.width}x${size.height}: video encoders need even sizes. Use an even width and height (e.g. ${size.width + (size.width % 2)}x${size.height + (size.height % 2)}).`);
     const errors = comp.issues.filter((i) => i.severity === 'error');
     if (errors.length && !opts.force) {
       const e = new Error('The composition has errors:\n' + errors.map((i) => `  - [${i.code}] ${i.message}${i.selector ? ' (' + i.selector + ')' : ''}${i.fix ? '\n    fix: ' + i.fix : ''}`).join('\n') + '\nFix them or pass --force.');
@@ -300,10 +346,10 @@ export async function render(input, opts = {}) {
       //  opts.cacheKey / --cache-key: the folder's name, for callers that name each version's output differently)
       if (opts.cacheKey != null && (!/^[^/\\]+$/.test(String(opts.cacheKey)) || /^\.+$/.test(String(opts.cacheKey)))) throw new Error(`Bad cache key "${opts.cacheKey}": use a plain name, without slashes.`);
       const dir = keepParts ? join(opts.cacheDir ? resolve(opts.cacheDir) : join(dirname(out), '.gm-parts'), opts.cacheKey != null ? String(opts.cacheKey) : basename(out)) : join(tmp, 'parts');
-      const settings = hashOf(JSON.stringify({ v: 2, engine: engineHash(), format, plan, captureFormat, jpeg: q.jpeg, blurSamples, blur: blur.mode === 'auto' ? AUTO_BLUR : null, shutter, w: comp.width, h: comp.height, scale: opts.scale || 1, fps, seed: ctx.config.seed, data: ctx.config.data, transparent, segF }));
+      const settings = hashOf(JSON.stringify({ v: 2, engine: engineHash(), browser: browserPrint(ctx.chrome.path), capture: ctx.page.mode, gl: opts.gl || null, format, plan, captureFormat, jpeg: q.jpeg, blurSamples, blur: blur.mode === 'auto' ? AUTO_BLUR : null, shutter, w: comp.width, h: comp.height, scale: opts.scale || 1, fps, seed: ctx.config.seed, data: ctx.config.data, transparent, segF }));
       const deps = await dependencyPrints(ctx);
       const old = keepParts ? readJson(join(dir, 'parts.json')) : null;
-      const redo = opts.redo ? parseRange(opts.redo, fps, totalFrames) : null;
+      const redo = opts.redo ? parseRange(opts.redo, fps, totalFrames, '--redo') : null;
       const list = [];
       for (let a = 0, i = 0; a < totalFrames; a += segF, i++) {
         const b = Math.min(totalFrames, a + segF);
@@ -326,6 +372,10 @@ export async function render(input, opts = {}) {
       parts = { dir, settings, deps, list, why, changedClips, redo };
       ranges = list.filter((p) => !p.keep).map((p) => ({ a: p.a, b: p.b, file: p.file }));
       mkdirSync(dir, { recursive: true });
+      // Before any part is redone, mark it as unknown: a render that stops half way (timeout, Ctrl+C, crash) leaves
+      // part files that the old parts.json would describe wrongly, and a later render of that older version would
+      // reuse them.
+      if (keepParts && ranges.length) writeFileSync(join(dir, 'parts.json'), JSON.stringify({ settings, shared: deps.shared, clips: deps.clips, parts: list.map(({ a, b, fp, keep }) => ({ a, b, fp: keep ? fp : null })) }));
     } else {
       ranges = [{ a: f0, b: f1, file: format === 'png' ? null : join(tmp, `seg.${plan.segExt}`) }];
     }
@@ -346,7 +396,7 @@ export async function render(input, opts = {}) {
     const segmentFiles = runs.flatMap((r) => r.parts.map((p) => p.file));
     let nWorkers = Math.max(1, runs.length);
     if (!opts.quiet) {
-      log(`givemotion: ${comp.width}x${comp.height}${opts.scale !== 1 ? ' @' + +(/** @type {number} */ (opts.scale)).toFixed(4) + 'x (' + size.width + 'x' + size.height + ')' : ''} ${fps}fps ${(nFrames / fps).toFixed(2)}s (${nFrames} frames) → ${relativeOut(out)} [${format}, ${nWorkers} worker${nWorkers > 1 ? 's' : ''}, ${ctx.page.mode}${blurSamples > 1 ? ', motion blur x' + blurSamples : auto ? ', motion blur auto' : blur.why ? ', no motion blur: the page uses requestAnimationFrame' : ''}${hardware ? ', GPU encoder' : ''}]`);
+      log(`givemotion: ${comp.width}x${comp.height}${opts.scale !== 1 ? ' @' + +(/** @type {number} */ (opts.scale)).toFixed(4) + 'x (' + size.width + 'x' + size.height + ')' : ''} ${fps}fps ${(nFrames / fps).toFixed(2)}s (${nFrames} frames) → ${relativeOut(out)} [${format}, ${nWorkers} worker${nWorkers > 1 ? 's' : ''}, ${ctx.page.mode}${blurSamples > 1 ? ', motion blur x' + blurSamples : auto ? ', motion blur auto' : blur.why === 'requestAnimationFrame' ? ', no motion blur: the page uses requestAnimationFrame' : ''}${hardware ? ', GPU encoder' : ''}]`);
       if (parts && parts.list.some((p) => p.keep)) {
         const kept = parts.list.filter((p) => p.keep).length;
         log(`  reusing ${kept} of ${parts.list.length} parts from the last render; redoing ${parts.list.length - kept}${parts.redo ? ' (--redo)' : ''}${parts.changedClips.length ? ' (changed: ' + parts.changedClips.slice(0, 4).join(', ') + (parts.changedClips.length > 4 ? ', …' : '') + ')' : ''}`);
@@ -355,7 +405,6 @@ export async function render(input, opts = {}) {
     }
 
     if (process.env.GIVEMOTION_PROFILE) log(`  setup ${Date.now() - t0}ms`);
-    const setDurations = Object.keys(media.durations).length ? `(() => { const d = ${JSON.stringify(media.durations)}; gm.__setVideoDurations && gm.__setVideoDurations(d); })()` : null;
     // Start other workers in parallel
     // (the ones that opened are closed below even when another failed to: they would keep their browsers running)
     const started = todoFrames ? await Promise.allSettled(Array.from({ length: nWorkers - 1 }, () => openWorker(ctx, opts))) : [];
@@ -363,14 +412,13 @@ export async function render(input, opts = {}) {
     const failed = started.find((r) => r.status === 'rejected');
     if (failed) throw /** @type {PromiseRejectedResult} */ (failed).reason;
     if (grant) grant.release(); // the workers are open and count themselves now
-    if (setDurations) await Promise.all(pages.map((p) => p.evaluate(setDurations)));
     // Auto blur: seek with velocityBlur (installed once per page), which also smears what moves fast at that time
     const vbArgs = JSON.stringify({ min: AUTO_BLUR.min * blurStats.ref, maxEls: AUTO_BLUR.maxEls });
     const installed = new WeakSet();
     const seekFrame = async (page, f) => {
       const t = Math.max(0, f / fps);
       if (!auto) return page.seek(t);
-      if (!installed.has(page)) { await page.evaluate(`window.__gmVelocityBlur = ${velocityBlur.toString()}; 1`); installed.add(page); }
+      if (!installed.has(page)) { await page.install('velocityBlur', `window.__gmVelocityBlur = ${velocityBlur.toString()}; 1`); installed.add(page); }
       return page.evaluate(`__gmVelocityBlur(${t}, ${shutter / fps}, ${vbArgs})`);
     };
 
@@ -435,7 +483,12 @@ export async function render(input, opts = {}) {
           const follows = a === prevFrame + 1;
           if (!follows) last = null;
           if (a > 0 && (!follows || useParts)) {
-            if (!follows) await seekFrame(page, a - 1);
+            if (!follows) {
+              // a page whose look depends on its history (timers, rAF: GSAP, anime.js, setInterval) cannot seek back:
+              // open it again and play up to the part from the start, as a single worker would have
+              const w = await seekFrame(page, a - 1);
+              if (w && w.needsReload) { await page.reopen(); await seekFrame(page, a - 1); }
+            }
             const did = await page.resetPaint(useParts);
             if (did) last = null; else if (!follows) await page.capture(captureFormat, jpegQ);
           }
@@ -459,7 +512,12 @@ export async function render(input, opts = {}) {
             done++;
             progress();
           }
-          if (writer) { open.push(writer); ending.push(writer.end().then(() => { renameSync(tmpFile, file); open.splice(open.indexOf(writer), 1); })); }
+          if (writer) {
+            open.push(writer);
+            const p = writer.end().then(() => { renameSync(tmpFile, file); open.splice(open.indexOf(writer), 1); });
+            p.catch(() => {}); // awaited below; without this an encoder failure is an unhandled rejection that kills the process
+            ending.push(p);
+          }
           // do not let more than two parts queue up behind the encoder
           if (ending.length > 2) { const q1 = Date.now(); await ending[ending.length - 3]; prof.end += Date.now() - q1; }
         } catch (e) {
@@ -516,7 +574,6 @@ export async function render(input, opts = {}) {
                 if (r.status !== 'fulfilled') continue;
                 const page = r.value;
                 pages.push(page);
-                if (setDurations) await page.evaluate(setDurations);
                 if (stopped || !partsLeft()) { await page.close(); continue; }
                 launch(page, launched++);
               }
@@ -812,6 +869,12 @@ const hashOf = (s) => createHash('sha1').update(s).digest('hex').slice(0, 20);
 function readJson(f) { try { return JSON.parse(readFileSync(f, 'utf8')); } catch { return null; } }
 let engineFp = null;
 /** Fingerprint of the engine's own code: a new version redoes every part. */
+/** The browser that draws the parts: a Chrome update (or another binary) can draw differently, so kept parts drawn by the
+ *  old one are not mixed with new ones. Path, size and time of the binary (cheaper than asking it its version). */
+function browserPrint(path) {
+  try { const st = statSync(path); return `${path}|${st.size}|${Math.round(st.mtimeMs)}`; } catch { return String(path); }
+}
+
 function engineHash() {
   if (engineFp) return engineFp;
   const h = createHash('sha1');

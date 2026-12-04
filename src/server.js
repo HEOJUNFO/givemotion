@@ -243,8 +243,9 @@ class FrameExtractor {
     // their index. The frame on screen at i / fps is always decoded, even one held for seconds in a variable-rate screen
     // recording. (Not covered: B-frames across such a long hold, where the keyframe after it is stored before it.)
     const vf = `fps=fps=${fps}:start_time=0,trim=start_pts=${startIdx},scale='min(iw,${this.maxW})':'min(ih,${this.maxH})':force_original_aspect_ratio=decrease:flags=lanczos`;
-    const args = ['-hide_banner', '-loglevel', 'error', '-noaccurate_seek', '-ss', String(Math.max(0, ss - 1)), '-copyts', '-start_at_zero', '-i', file, '-vf', vf, '-frames:v', String(window),
-      '-q:v', '2', '-start_number', String(startIdx), join(dir, '%07d.jpg')];
+    // (-protocol_whitelist file: a project file that is a playlist cannot make ffmpeg fetch URLs)
+    const args = ['-hide_banner', '-loglevel', 'error', '-protocol_whitelist', 'file', '-noaccurate_seek', '-ss', String(Math.max(0, ss - 1)), '-copyts', '-start_at_zero', '-i', file, '-vf', vf, '-frames:v', String(window),
+      '-q:v', '2', '-start_number', String(startIdx), '-atomic_writing', '1', join(dir, '%07d.jpg')];
     const proc = spawn(ffmpegPath(), args, { stdio: ['ignore', 'ignore', 'pipe'] });
     let err = '';
     proc.stderr.on('data', (d) => (err += d));
@@ -273,6 +274,10 @@ export async function startServer({ root, maxW = 3840, maxH = 2160, studio = fal
     try {
       // Only answer requests addressed to this machine by name (blocks DNS rebinding from web pages).
       if (loopback && !LOOPBACK.has(hostname(req.headers.host))) return send(res, 403, 'text/plain', 'givemotion only serves localhost');
+      // Nor to other websites: a public page could load project files as <script> or <img>, frame the preview, or
+      // start frame extraction (the Host header is then 127.0.0.1, so the check above lets it through). A link that
+      // opens a page here from another site is fine: that site cannot read what it opened.
+      if (loopback && req.headers['sec-fetch-site'] === 'cross-site' && !(req.headers['sec-fetch-mode'] === 'navigate' && req.headers['sec-fetch-dest'] === 'document')) return send(res, 403, 'text/plain', 'givemotion does not serve other websites');
       const u = new URL(req.url, 'http://localhost');
       let path = decodeURIComponent(u.pathname);
       if (path === '/__gm/runtime.js') return send(res, 200, MIME['.js'], runtime().js);
@@ -298,8 +303,10 @@ export async function startServer({ root, maxW = 3840, maxH = 2160, studio = fal
         const i = Math.min(10_000_000, Math.max(0, parseInt(u.searchParams.get('i'), 10) || 0));
         const file = safeJoin(root, decodeURIComponent(new URL(src, 'http://x').pathname));
         if (!file || !existsSync(file)) return send(res, 404, 'text/plain', 'video not found: ' + src);
+        const tag = fileTag(file, `${fps}|${i}`);
+        if (req.headers['if-none-match'] === tag) { res.writeHead(304, { ETag: tag }); return res.end(); }
         const f = await extractor.frame(file, fps, i);
-        res.writeHead(200, { 'Content-Type': 'image/jpeg', 'Cache-Control': 'max-age=31536000, immutable' });
+        res.writeHead(200, { 'Content-Type': 'image/jpeg', 'Cache-Control': 'no-cache', ETag: tag });
         return createReadStream(f).pipe(res);
       }
       if (path === '/__gm_analyze') {
@@ -314,9 +321,11 @@ export async function startServer({ root, maxW = 3840, maxH = 2160, studio = fal
         const sr = Math.min(48000, Math.max(8000, parseInt(u.searchParams.get('sr'), 10) || 22050));
         const file = safeJoin(root, decodeURIComponent(new URL(src, 'http://x').pathname));
         if (!file || !existsSync(file)) return send(res, 404, 'text/plain', 'audio not found: ' + src);
+        const tag = fileTag(file, String(sr));
+        if (req.headers['if-none-match'] === tag) { res.writeHead(304, { ETag: tag }); return res.end(); }
         const buf = await decodePCM(file, sr);
         if (!buf) return send(res, 500, 'text/plain', 'ffmpeg could not decode ' + src);
-        res.writeHead(200, { 'Content-Type': 'application/octet-stream', 'Content-Length': buf.length, 'Cache-Control': 'max-age=31536000, immutable' });
+        res.writeHead(200, { 'Content-Type': 'application/octet-stream', 'Content-Length': buf.length, 'Cache-Control': 'no-cache', ETag: tag });
         return res.end(buf);
       }
       if (studio && path.startsWith('/__gm/studio')) {
@@ -396,7 +405,7 @@ function decodePCM(file, sr) {
   const p = new Promise((resolveP) => {
     const ff = ffmpegPath();
     if (!ff) return resolveP(null);
-    const proc = spawn(ff, ['-v', 'error', '-i', file, '-vn', '-ac', '1', '-ar', String(sr), '-f', 'f32le', '-'], { stdio: ['ignore', 'pipe', 'pipe'] });
+    const proc = spawn(ff, ['-v', 'error', '-protocol_whitelist', 'file', '-i', file, '-vn', '-ac', '1', '-ar', String(sr), '-f', 'f32le', '-'], { stdio: ['ignore', 'pipe', 'pipe'] });
     const chunks = [];
     proc.stdout.on('data', (d) => chunks.push(d));
     proc.on('error', () => resolveP(null));
@@ -415,6 +424,12 @@ function decodePCM(file, sr) {
   return p;
 }
 
+// A media file replaced under the same name (music.mp3) must not keep its old frames or sound in the preview browser's
+// cache: those answers are revalidated against the file's size and time (was immutable for a year).
+function fileTag(file, extra) {
+  const st = statSync(file);
+  return '"' + createHash('sha1').update(`${file}|${st.size}|${st.mtimeMs}|${extra}`).digest('hex').slice(0, 20) + '"';
+}
 const LOOPBACK = new Set(['127.0.0.1', 'localhost', '::1', '[::1]']);
 function hostname(h = '') {
   return h.startsWith('[') ? h.slice(0, h.indexOf(']') + 1) : h.split(':')[0];
@@ -422,6 +437,8 @@ function hostname(h = '') {
 // Paths under the root, never hidden files or folders (.env, .git, .npmrc...): the root is often the project folder.
 export function safeJoin(root, p) {
   if (String(p).split(/[\\/]/).some((x) => x.startsWith('.') && x !== '.well-known')) return null;
+  // Windows short names (ENV~1 for .env, GIT~1 for .git) would get around the rule above
+  if (process.platform === 'win32' && /~\d/.test(String(p))) return null;
   const f = normalize(join(root, p));
   if (f !== root && !f.startsWith(root + sep)) return null;
   return linkIsSafe(f) ? f : null;

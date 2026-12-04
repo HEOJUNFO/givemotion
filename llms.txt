@@ -22,7 +22,7 @@ Core loop: plan a shot list → write HTML → `npx givemotion check file.html` 
 - [media-audio.md](skills/givemotion/references/media-audio.md): video, audio, beats, `data-pulse`, `gm.audio`, captions, fonts.
 - [data-templates.md](skills/givemotion/references/data-templates.md): `--data`, `{{data.…}}`, `<gm-include>`, blocks, the cursor block.
 - [javascript.md](skills/givemotion/references/javascript.md): `gm.onFrame` and helpers, particle bursts, seekable JS rules, canvas, Lottie.
-- [output.md](skills/givemotion/references/output.md): render options, the parts cache, render speed, transparent overlays, bundle and `<gm-player>`, React.
+- [output.md](skills/givemotion/references/output.md): render options, the parts cache, render speed, transparent overlays, bundle and `<gm-player>`.
 - [review.md](skills/givemotion/references/review.md): snapshot/inspect/check recipes, reading a sheet, `analyze` for reference videos.
 - [check-codes.md](skills/givemotion/references/check-codes.md): every `check` code and how to fix it, `data-check`.
 - [genres/](skills/givemotion/references/genres/): explainer, data story, promo, UI demo, code explainer, logo sting, vertical short, whiteboard, year recap.

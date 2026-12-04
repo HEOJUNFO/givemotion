@@ -6,7 +6,7 @@ import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { resolve, dirname, join, basename } from 'node:path';
 import { ffmpegPath, ffprobePath } from './ffmpeg.js';
 
-const GW = 96, GH = 54; // analysis grid (16:9); other aspect ratios keep 96 on the long side
+const GW = 96; // analysis grid width (54 high at 16:9); other aspect ratios keep 96 on the long side
 
 /** @typedef {{ duration: number, fps: number, width: number, height: number, hasAudio: boolean, codec: string }} VideoMeta */
 

@@ -157,7 +157,8 @@ export function openSegmentWriter({ fps, inputCodec, out, plan, motionBlur }) {
   return {
     async write(buf) {
       proc.stdin.write(buf);
-      if (proc.stdin.writableLength > HIGH) await new Promise((r) => proc.stdin.once('drain', r));
+      // (an encoder that dies while frames wait never sends 'drain': stop waiting when it exits, and report its error)
+      if (proc.stdin.writableLength > HIGH) await Promise.race([new Promise((r) => proc.stdin.once('drain', r)), done.then(() => { throw new Error('ffmpeg stopped before the part was complete.'); })]);
     },
     async end() { proc.stdin.end(); await done; },
     kill() { try { proc.kill('SIGKILL'); } catch {} },

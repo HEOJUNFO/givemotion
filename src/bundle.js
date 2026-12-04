@@ -3,7 +3,7 @@
 import { readFileSync, writeFileSync, mkdirSync, existsSync, statSync, copyFileSync } from 'node:fs';
 import { join, dirname, resolve, relative, sep, isAbsolute } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { resolveInput } from './render.js';
+import { resolveInput, dataFor } from './render.js';
 import { expandIncludes, inlineWords, applyData, readRuntime, scriptJSON, safeJoin } from './server.js';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -19,6 +19,7 @@ function refsIn(html) {
 
 export function bundle(input, opts = {}) {
   const { file, root } = resolveInput(input);
+  opts = { ...opts, data: dataFor(file, opts.data) };
   const dir = dirname(file);
   const outDir = resolve(opts.output || join(dir, 'bundle'));
   let html = readFileSync(file, 'utf8');

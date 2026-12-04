@@ -273,7 +273,7 @@
       /** index of the current beat (for cutting on the beat) */
       beatIndex(T) { const list = h.beats; let i = -1; for (const b of list) { if (b <= T + 1e-6) i++; else break; } return i; },
     };
-    // Resolve the element/file once the page (and React) has rendered.
+    // Resolve the element/file once the page (and its scripts) have run.
     const resolve = () => {
       if (spec instanceof Element) h.el = spec;
       else if (typeof spec === 'string' && !looksLikeFile(spec)) { try { h.el = document.querySelector(spec); } catch (e) { h.el = null; } }

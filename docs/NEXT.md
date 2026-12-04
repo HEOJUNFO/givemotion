@@ -9,42 +9,61 @@ second. Do not reformat files you are not changing.
 
 ## Open: from the full code review (2026-11-27)
 
-Eight reviewers each took one area of the code and reproduced what they reported; the strongest findings were
-reproduced again by a second, independent agent. Three were fixed (below). The rest, most important first:
-- **Verified (reproduced twice), small fixes:**
-  - An interrupted render (a tool timeout, Ctrl+C, a crash, a failed finalize) leaves part files that `parts.json`
-    does not describe. Going back to the version (or the flags: "4K timed out, render at 1x") that `parts.json` still
-    lists reuses them silently: wrong frames, or parts of mixed sizes. Fix: right after `mkdirSync(dir)` in the
-    `useParts` block of `src/render.js`, write `parts.json` with `fp: null` for every part about to be redone.
-  - An encoder failure in a render of more than one part crashes the process (an unhandled rejection: the
-    `writer.end()` promise pushed into `ending` in `runWorker`, `src/render.js`, has no handler until it is awaited),
-    so `render()` neither resolves nor rejects and `--json` gets a stack trace. `--hardware` on Linux without an NVIDIA
-    GPU triggers it. Fix: `p.catch(() => {})` before `ending.push(p)`; also refuse odd sizes up front for even-only encoders.
-- **Verified (reproduced twice), larger:**
-  - Work stealing sends a worker back in time on a page that used a timer or rAF (GSAP, anime.js, `setTimeout`): the
-    warm-up seek in `runWorker` ignores `needsReload`, so a whole part shows state from seconds later (4 of 6 default
-    4-worker renders of a GSAP or `setInterval` page). Reload the page there (and reinstall `__gmVelocityBlur`); `check`'s `data-expect`
-    and contrast passes and `stills()` with unsorted times seek back too. `src/render.js`, `src/check.js`.
-  - A tween that overlaps an earlier one on the same property (`'-=0.3'` on the next move of the same element) starts
-    from the earlier tween's end value, so the element jumps at the hand-over (159 px in one frame). Start it from the
-    earlier tween's value at that moment, worked out once in `_resolve` (`src/runtime/motion.js`; `textTrack` too).
-- **Reported by one reviewer with a reproduction, not checked again:** stills, `snapshot` and `check` freeze a
-  `<video loop>` after its first pass (durations are probed only in `render`; two reviewers saw it); `dev` and `bundle`
-  ignore `data.json` (two reviewers); a CSS `transition` on an element driven inline makes its frames lag (1 != N
-  workers); `data-anchor` uses the previous frame's `data-pulse` scale; `gm.chart.line` with `rescale` and negative
-  values piles tick labels at 0; series of different lengths are stretched; `gm.duration` is 0 while page scripts run;
-  `--fps` retimes frame-unit times (`45f`); `check --at` on an exact half frame is a false all-clear; the CLI `check`
-  never uses the half-scale pass; `--fps -5` hangs; `output.md` and `llms.txt` still mention React/JSX compositions.
-- Found while fixing: `x: '240%'` (any transform part given in %) moves 240 px, not 240% of the element's own width
-  (GSAP's meaning): it is sampled on a 100 px helper element. The skill's shine recipe
-  (`references/techniques/numbers-and-charts.md`) relies on it; fix the engine and the recipe together (`src/runtime/motion.js`
-  `makeInterp`/`browserInterp`).
-- Not covered by the fixes below: B-frames across a hold of more than a second in a variable-rate recording (the
+Eight reviewers each took one area of the code and reproduced what they reported. Most findings are fixed (see
+"Done 2026-12-04" below). Still open, reported by one reviewer with a reproduction, not checked again:
+- A CSS `transition` on an element driven inline makes its frames lag (1 != N workers).
+- `data-anchor` uses the previous frame's `data-pulse` scale.
+- `gm.chart.line` with `rescale` and negative values piles tick labels at 0; series of different lengths are stretched.
+- `gm.duration` is 0 while page scripts run.
+- `--fps` retimes frame-unit times (`45f`).
+- `check --at` on an exact half frame is a false all-clear; the CLI `check` never uses the half-scale pass.
+- Encoders that need even sizes (`--hardware`) get odd sizes from `--width`/`--height` or the page: refuse them up front.
+- A `to()` with a relative end (`'+=100'`) that starts while an earlier tween on the property still runs is relative to
+  that tween's end value, not to where the element is at that moment.
+- `render()` used as a library (not the CLI) and stopped with Ctrl+C leaves its temporary folder (`gm-render-*`, finished
+  parts, GBs at 4K): the CLI cleans up through `handleSignals`. Install the handlers for the render's duration when
+  the process has none, or document it in `src/types/api.d.ts`.
+- Windows: `spawn('ffmpeg')` and `spawn('tar')` without a full path look in the current folder before PATH, so an
+  `ffmpeg.exe` in a cloned project could run. Resolve the binary from PATH ourselves.
+- `check` could warn on `{{data.…}}` in an unquoted attribute or inside a `<script>` (a service that renders untrusted
+  `--data` gets markup injection there; the skill already says to quote attributes).
+- Not covered by the 2026-11-27 fixes: B-frames across a hold of more than a second in a variable-rate recording (the
   keyframe after the hold is stored before it, so a seek can land past the frame on screen); `transformOrigin` and
   `gridTemplate*` tweens still read their start from the first frame drawn (their drawn px do not mix with '%'/'fr' ends);
   a hidden scene that is a flex item (not `position: absolute`, as scenes are in the docs) is measured while it shares the
   row with the scenes on screen at the page's first frame (hiding those for the measure would restart their CSS
   animations), so its start values can still depend on that frame.
+
+## Done 2026-12-04 (full revision)
+
+- An interrupted render no longer leaves parts that a later render reuses: `parts.json` marks every part about to be
+  redone first. An encoder failure in a render of several parts is an error, not a crash (unhandled rejection).
+- Pages animated by timers or rAF (GSAP, anime.js, `setInterval`) are opened again when a seek goes back in time
+  (`FramePage.seek`, `reopen`, `install`): work stealing, `check`'s passes and `stills()` with unsorted times gave
+  frames from later in the video (1 != 4 workers on a `setInterval` page; now equal).
+- A `to()` that overlaps the tween before it on the same property starts from that tween's value at that moment
+  (it jumped 196 → 400 px in one frame).
+- `x: '240%'` / `y: '50%'` mean a percentage of the element's own size (they become `xPercent` / `yPercent`).
+- Videos' lengths are probed whenever a composition opens: a `<video loop>` loops in stills, `snapshot`, `check` and
+  PNG renders too. `dev` and `bundle` use `data.json` next to the HTML, like `render` (`dataFor`).
+- `--fps` must be above 0 and at most 240 (`-5` hung); `--width`/`--height` must be whole pixels.
+- Security: the local server refuses cross-site subresource requests and frames (`Sec-Fetch-Site`; links that open a
+  page still work), the preview's `postMessage` bridge answers only local pages when served locally, `data-bind-*`
+  script URLs with tabs or newlines (`java\tscript:`) are refused and `data-bind-srcdoc` is refused for data from the
+  address, ffmpeg reads project files with `-protocol_whitelist file`, Windows short names (`ENV~1`) are not served,
+  and the Chrome download must come from Google's storage host over https.
+- CLI and API input: `check --at/--from/--to`, `inspect --at/--to` and `still -t` read seconds (`1.5`, `1.5s`) or frames
+  (`45f`) and refuse anything else, an empty range or a time past the end (`check --at 5f` was a false all-clear);
+  `--quality`, `--codec`, `--crf`, `--workers`, `--capture` are checked; odd sizes for MP4/MOV are refused up front;
+  `--frames`/`--redo` past the end or inverted are errors; `-o one.png` points to `still`; `--progress json` keeps
+  stderr JSON-only; `inspect --json` reports a missing file as JSON; `review --help`.
+- An encoder that dies while frames wait no longer hangs the render (it waited for 'drain' forever). Video frames are
+  written to the shared cache atomically (another process could read a half-written JPEG). Preview frames and PCM are
+  revalidated (ETag) instead of cached for a year (a replaced music.mp3 kept its old beats in `dev`). The parts
+  fingerprint includes the browser binary, the capture mode and `--gl`. The render log no longer says "the page uses
+  requestAnimationFrame" for every render without motion blur; the docs say motion blur is off by default.
+- Removed dead code and the last React/JSX mentions in shipped docs; documented `--lossless`, `--no-reuse`, `--gl`,
+  `--timeout`, `--verbose`; `styles.md` has a row in SKILL.md's table.
 
 ## Done 2026-11-27 (from the full code review)
 

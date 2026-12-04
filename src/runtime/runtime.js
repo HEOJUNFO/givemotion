@@ -618,7 +618,7 @@
       c.outer = chain[chain.length - 1] === c ? chain.slice(0, -1) : chain;
     }
     // Apply sequence transitions to children that do not define their own enter/exit.
-    for (const [container, lay] of seqCache) {
+    for (const [, lay] of seqCache) {
       const kids = [...lay.map.keys()];
       kids.forEach((k, i) => {
         const t = lay.trs[i];
@@ -1652,11 +1652,13 @@
         if (v === undefined) { report('warning', 'bind-missing', `data has no "${at.value}".`, el, 'Pass it with --data file.json or --props \'{"…":…}\'.'); continue; }
         if (at.name === 'data-bind') el.textContent = String(v);
         else if (at.name === 'data-bind-html') { if (dataFromAddress) el.textContent = String(v); else el.innerHTML = String(v); }
+        else if (at.name === 'data-bind-srcdoc' && dataFromAddress) { report('warning', 'bind-unsafe', 'data-bind-srcdoc was not set: data from the page address cannot be HTML.', el); continue; }
         else if (at.name.startsWith('data-bind-style-')) el.style.setProperty(at.name.slice(16), String(v));
         else if (at.name.startsWith('data-bind-')) {
           // Data is text: never an event handler (onclick…) or a script URL.
           const name = at.name.slice(10);
-          if (/^on/i.test(name) || /^\s*(javascript|vbscript):/i.test(String(v))) { report('warning', 'bind-unsafe', `data-bind-${name} was not set: data cannot add event handlers or script URLs.`, el); continue; }
+          // (URLs drop tabs, newlines and leading control characters: java\tscript: is javascript:)
+          if (/^on/i.test(name) || /^(javascript|vbscript):/i.test(String(v).replace(/[\s\0-\x1f]+/g, ''))) { report('warning', 'bind-unsafe', `data-bind-${name} was not set: data cannot add event handlers or script URLs.`, el); continue; }
           el.setAttribute(name, String(v));
         }
       }
@@ -1804,6 +1806,10 @@
     window.addEventListener('message', async (e) => {
       const m = e.data;
       if (!m || typeof m !== 'object' || !m.gm) return;
+      // A preview on this machine answers only pages on this machine (another site could frame it and read its
+      // clips and issues); a published page answers any site that embeds it.
+      const local = /^(127\.0\.0\.1|localhost|\[::1\])$/;
+      if (local.test(location.hostname)) { let o = ''; try { o = new URL(e.origin).hostname; } catch (er) {} if (!local.test(o)) return; }
       const reply = (x) => { try { e.source && /** @type {Window} */ (e.source).postMessage(Object.assign({ gmReply: m.id }, x), '*'); } catch (er) {} };
       try {
         if (m.gm === 'ready') reply({ info: await ready() });

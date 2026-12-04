@@ -180,13 +180,6 @@ export function split(total, asks) {
   return got;
 }
 
-/** Browsers other givemotion processes have open (and how many processes). */
-export function othersUsage() {
-  let browsers = 0, procs = 0;
-  for (const o of others()) { if (o.browsers > 0) { browsers += o.browsers; procs++; } }
-  return { browsers, procs };
-}
-
 const exitFns = new Set();
 let exitInstalled = false, signalsHooked = false;
 /**

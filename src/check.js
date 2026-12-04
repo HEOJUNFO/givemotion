@@ -3,6 +3,7 @@ import { writeFileSync, mkdirSync } from 'node:fs';
 import { join, resolve, basename, dirname } from 'node:path';
 import { openComposition, openWorker } from './render.js';
 import { reserve, browserMB } from './machine.js';
+import { parseTime } from './args.js';
 
 /** @typedef {import('./types/api.js').Input} Input */
 
@@ -140,7 +141,7 @@ const PAGE_ANALYZE = String.raw`((dt, opt) => {
   }
   const inAnim = (el) => { for (let c = el; c; c = c.parentElement) if (animating.has(c)) return true; return false; };
   const transitioning = [...animating].some((m) => m && m.parentElement && m.parentElement.hasAttribute('data-sequence'));
-  // 2. Motion from any code (timeline, React, onFrame): compare with the previous sample.
+  // 2. Motion from any code (timeline, onFrame, page scripts): compare with the previous sample.
   const prev = window.__gmPrevBoxes || new Map();
   const next = new Map();
   const snippet = (el) => (el.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 40);
@@ -1789,10 +1790,15 @@ export async function check(input, opts = {}) {
     // A pass over the video, split over browsers for a long one (a seek gives the same page whatever came before, as
     // for a render's workers). Elements that are moving (seen by comparing samples) are skipped; problems must last
     // 2 samples to count.
-    const from = opts.from != null ? Math.max(0, +opts.from) : 0, to = opts.to != null ? Math.min(lastT, +opts.to) : lastT;
+    // (a time that cannot be read, a range that is empty or a moment past the end is an error: it checked nothing and
+    // said "no problems")
+    const from = opts.from != null ? Math.max(0, parseTime(opts.from, fps, '--from')) : 0, to = opts.to != null ? Math.min(lastT, parseTime(opts.to, fps, '--to')) : lastT;
+    if (opts.at == null && from > to + 1e-9) throw new Error(`Nothing to check: --from ${opts.from} is after --to ${opts.to} (or past the end, ${Math.round(info.duration * 100) / 100} s).`);
+    const atT = opts.at != null ? parseTime(opts.at, fps, '--at') : null;
+    if (atT != null && (atT < 0 || atT > info.duration + 1e-9)) throw new Error(`--at ${opts.at} is outside the video (0 to ${Math.round(info.duration * 100) / 100} s).`);
     const step = opts.at != null ? 1 / fps : Math.max(1 / fps, Math.min(opts.fast ? 0.25 : 0.12, info.duration / 300));
     const planned = new Set();
-    if (opts.at != null) { const at = +opts.at; for (const d of [-2, -1, 0]) planned.add(Math.round(Math.max(0, at + d / fps) * fps) / fps); }
+    if (atT != null) { const at = atT; for (const d of [-2, -1, 0]) planned.add(Math.round(Math.max(0, at + d / fps) * fps) / fps); }
     else {
       for (let t = from; t <= to + 1e-9; t += step) planned.add(Math.round(t * fps) / fps);
       for (const k of keyTimes(info, 24)) if (k >= from && k <= to) planned.add(k);
@@ -1847,7 +1853,7 @@ export async function check(input, opts = {}) {
         P.prevT = null; P.lastGrid = null; P.busy = new Map(); P.lastOut = [];
       }
       for (; i < U.i1; i++) {
-        const t = times[i], own = i >= U.i0 && (full || Math.abs(t - +opts.at) <= 0.5 / fps);
+        const t = times[i], own = i >= U.i0 && (full || Math.abs(t - atT) <= 0.5 / fps);
         await P.page.seek(t);
         if (resetAt.has(i)) await P.page.resetPaint(true);
         const a = await analyzeAt(P, t);
@@ -1966,7 +1972,7 @@ export async function check(input, opts = {}) {
       try {
         const specs = await ctx.page.evaluate(`[...document.querySelectorAll('[data-expect]')].map((el) => ({ sel: gm.__selector(el), v: el.getAttribute('data-expect') || '' }))`);
         if (specs.length) {
-          await ctx.page.evaluate(`window.__gmVis = (sels) => sels.map((sel) => { const el = document.querySelector(sel); if (!el || !el.isConnected) return [0, 0];
+          await ctx.page.install('vis', `window.__gmVis = (sels) => sels.map((sel) => { const el = document.querySelector(sel); if (!el || !el.isConnected) return [0, 0];
             let op = 1; for (let a = el; a && a.nodeType === 1; a = a.parentElement) { const cs = getComputedStyle(a); if (cs.display === 'none' || (a === el && cs.visibility === 'hidden')) return [0, 0]; op *= +cs.opacity; }
             const r = el.getBoundingClientRect(), W = innerWidth, H = innerHeight, A = r.width * r.height;
             const ix = Math.max(0, Math.min(r.right, W) - Math.max(r.left, 0)), iy = Math.max(0, Math.min(r.bottom, H) - Math.max(r.top, 0)), sh = A > 0 ? (ix * iy) / A : 0;

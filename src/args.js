@@ -31,3 +31,23 @@ export function parseScale(v) {
   if (!(n > 0) || !isFinite(n)) throw new Error(`Bad --scale "${v}". Use a number like 2 or 1.5, or a fraction like 4/3.`);
   return n;
 }
+
+/**
+ * A time flag: seconds (1.5, 1.5s) or frames (45f, needs fps). Throws on anything else, so a typo is an error and not
+ * a silent time of 0 or NaN (check --at 5f gave a false all-clear).
+ * @param {any} v
+ * @param {number | null} fps
+ * @param {string} flag the flag's name, for the message
+ * @returns {number}
+ */
+export function parseTime(v, fps, flag) {
+  if (typeof v === 'number' && Number.isFinite(v)) return v;
+  const m = /^\s*([-+]?(?:\d*\.\d+|\d+\.?\d*))\s*(s|f)?\s*$/i.exec(String(v));
+  if (!m) throw new Error(`Bad ${flag} "${v}": use seconds (1.5 or 1.5s) or frames (45f).`);
+  const n = parseFloat(m[1]);
+  if (m[2] && m[2].toLowerCase() === 'f') {
+    if (!fps) throw new Error(`Bad ${flag} "${v}": frames need the video's frame rate here; use seconds.`);
+    return n / fps;
+  }
+  return n;
+}

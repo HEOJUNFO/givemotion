@@ -1,6 +1,6 @@
-# Output: render options, re-rendering, overlays, embed, React
+# Output: render options, re-rendering, overlays, embed
 
-Purpose: everything about producing files: render flags and formats, the parts cache, render speed, transparent overlays, standalone pages and the `<gm-player>` embed, and React/JSX compositions.
+Purpose: everything about producing files: render flags and formats, the parts cache, render speed, transparent overlays, standalone pages and the `<gm-player>` embed.
 
 Contents
 - Render options
@@ -13,7 +13,7 @@ Contents
 
 `npx givemotion render video.html -o out/video.mp4 [options]`
 
-`-o out.mp4|.webm|.mov|.gif|out.mp3|folder/` (format from the extension; a folder gives PNG frames; `--format mp4|webm|mov|gif|png`) · `--quality draft|standard|high|max` · `--crf <n>` · `--fps 60` · `--width` / `--height` · `--scale 2` (4K from a 1080p layout; `4/3` → 1440p) · `--frames 0-90` or `2s-5s` (only that part, as a new file) · `--redo 4s-7s` · `--no-cache` · `--cache-dir <dir>` · `--transparent` (with `.mov` ProRes 4444 or `.webm`) · `--muted` · `--motion-blur off|auto|8` (default `off`; `--shutter 0.5` = 180°) · `--codec h265|av1` · `--hardware` (GPU encoder; on a Mac on by default once it checks out, `--no-hardware` to turn off) · `--workers N` · `--data f.json` · `--props '{…}'` · `--seed 7` (seed for `Math.random`, default 1) · `--force` (render even with errors) · `--json` · `--progress json`.
+`-o out.mp4|.webm|.mov|.gif|out.mp3|folder/` (format from the extension; a folder gives PNG frames; `--format mp4|webm|mov|gif|png`) · `--quality draft|standard|high|max` · `--crf <n>` · `--fps 60` · `--width` / `--height` · `--scale 2` (4K from a 1080p layout; `4/3` → 1440p) · `--frames 0-90` or `2s-5s` (only that part, as a new file) · `--redo 4s-7s` · `--no-cache` · `--cache-dir <dir>` · `--transparent` (with `.mov` ProRes 4444 or `.webm`) · `--muted` · `--motion-blur off|auto|8` (default `off`; `--shutter 0.5` = 180°) · `--codec h265|av1` · `--hardware` (GPU encoder; on a Mac on by default once it checks out, `--no-hardware` to turn off) · `--workers N` · `--data f.json` · `--props '{…}'` · `--seed 7` (seed for `Math.random`, default 1) · `--force` (render even with errors) · `--json` · `--progress json`. Rarely needed: `--lossless` (PNG frames into the encoder instead of JPEG 98), `--no-reuse` (capture every frame, even ones that did not change), `--gl auto|gpu|swiftshader|none` (WebGL backend), `--timeout <s>` (page load and script time limit), `--verbose` (print the page's console).
 
 - `still video.html -t 3.2 -o f.png` (or `--frame <n>`) renders one exact frame; `--transparent` for a PNG with alpha.
 - `render v.html -o sound.mp3` (or .wav/.m4a) exports only the soundtrack.

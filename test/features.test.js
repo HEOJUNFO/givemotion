@@ -1,4 +1,4 @@
-// Tests for motion tools, React mode, audio analysis and the checker's motion handling.
+// Tests for motion tools, audio analysis and the checker's motion handling.
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, writeFileSync, readFileSync, readdirSync, mkdirSync, copyFileSync, symlinkSync, rmSync } from 'node:fs';
@@ -1941,4 +1941,55 @@ test('data-roll: a readout that changes value at given times; only the changed p
     await ctx.page.seek(1.9); assert.equal((await ctx.page.evaluate(read)).text, '1 IN 100');
     await ctx.page.seek(2.9); assert.equal((await ctx.page.evaluate(read)).text, '0200 M');
   } finally { await ctx.page.close(); await ctx.server.close(); }
+});
+
+test('timeline: a to() that overlaps the tween before it on the same property starts where that tween is (no jump)', { skip }, async () => {
+  const d = tmp(), f = join(d, 'a.html');
+  writeFileSync(f, page(`<i id="b" style="position:absolute;display:block;width:40px;height:40px"></i>
+    <script>gm.timeline().to('#b', { x: 400, duration: 1, ease: 'none' }).to('#b', { x: 500, duration: 1, ease: 'none' }, '-=0.5');</script>`, 'data-width="640" data-height="360" data-fps="30" data-duration="3"'));
+  const x = (t) => evalAt(f, t, `Math.round(new DOMMatrix(getComputedStyle(document.getElementById('b')).transform).e)`);
+  assert.equal(await x(0.49), 196);
+  assert.equal(await x(0.5), 200, 'starts from 200 (where the first tween is at 0.5 s), not from its end value 400');
+  assert.equal(await x(1.5), 500);
+});
+
+test('timeline: x and y in % are a share of the element\'s own size (xPercent / yPercent)', { skip }, async () => {
+  const d = tmp(), f = join(d, 'a.html');
+  writeFileSync(f, page(`<i id="b" style="position:absolute;display:block;width:50px;height:20px"></i>
+    <script>gm.timeline().to('#b', { x: '240%', y: '-50%', duration: 1, ease: 'none' });</script>`, 'data-width="640" data-height="360" data-fps="30" data-duration="2"'));
+  const m = await evalAt(f, 1.5, `(() => { const r = new DOMMatrix(getComputedStyle(document.getElementById('b')).transform); return [Math.round(r.e), Math.round(r.f)]; })()`);
+  assert.deepEqual(m, [120, -10]);
+});
+
+test('a page animated by a timer: going back in time opens it again, so 1 worker == 4 workers and a late still equals the render', { skip }, async () => {
+  const d = tmp(), f = join(d, 'a.html');
+  writeFileSync(f, page(`<i id="b" style="position:absolute;top:150px;left:0;display:block;width:40px;height:40px;background:#f60"></i>
+    <script>let n = 0; setInterval(() => { n++; document.getElementById('b').style.left = (n * 5) + 'px'; }, 50);</script>`, 'data-width="320" data-height="180" data-fps="30" data-duration="4"'));
+  const a = join(d, 'a.mp4'), b = join(d, 'b.mp4');
+  await render(f, { output: a, workers: 1, cache: false, ...quiet });
+  await render(f, { output: b, workers: 4, cache: false, ...quiet });
+  assert.ok(readFileSync(a).equals(readFileSync(b)), '1 worker == 4 workers');
+  const r = await stills(f, [3, 1]);
+  const r1 = await stills(f, [1]);
+  assert.ok(r.buffers[1].equals(r1.buffers[0]), 'a still at 1 s taken after one at 3 s equals one taken first');
+});
+
+test('a <video loop> loops in stills (its length is probed when the page opens, not only in render)', { skip }, async () => {
+  const d = tmp(), f = join(d, 'a.html');
+  execFileSync(ffmpegPath(), ['-v', 'error', '-y', '-f', 'lavfi', '-i', 'testsrc=size=320x180:rate=30:duration=1.5', '-pix_fmt', 'yuv420p', join(d, 'clip.mp4')]);
+  writeFileSync(f, page(`<video src="clip.mp4" loop muted style="position:absolute;left:0;top:0;width:320px;height:180px"></video>`, 'data-width="320" data-height="180" data-fps="30" data-duration="6"'));
+  const r = await stills(f, [0.2, 3.2]);
+  assert.ok(r.buffers[0].equals(r.buffers[1]), 'the third pass shows the frame of the first');
+});
+
+test('check, render and still refuse times, ranges and values they cannot use (instead of a false all-clear or a hang)', { skip }, async () => {
+  const d = tmp(), f = join(d, 'a.html');
+  writeFileSync(f, page(`<h1>Hi</h1>`, 'data-width="320" data-height="180" data-fps="30" data-duration="2"'));
+  await assert.rejects(check(f, { at: 'abc' }), /Bad --at/);
+  await assert.rejects(check(f, { at: 9 }), /outside the video/);
+  await assert.rejects(check(f, { from: 1.5, to: 0.5 }), /Nothing to check/);
+  for (const [o, re] of [[{ fps: -5 }, /Bad frame rate/], [{ quality: 'ultra' }, /Bad quality/], [{ crf: 'abc' }, /Bad --crf/], [{ frames: '500-600' }, /has 60 frames/], [{ frames: '5-2' }, /end must be after/], [{ width: 321 }, /even sizes/]]) {
+    await assert.rejects(render(f, { output: join(d, 'x.mp4'), cache: false, ...quiet, ...o }), re, JSON.stringify(o));
+  }
+  await assert.rejects(render(f, { output: join(d, 'one.png'), ...quiet }), /givemotion still/);
 });
