@@ -9,8 +9,8 @@ export const REPO = 'https://github.com/givemotion/givemotion';
 export const blob = (path: string) => `${REPO}/blob/main/${path}`;
 export const SITE = 'https://givemotion.org';
 
-export const LATEST_VERSION = '0.1.5';
-export const LATEST_RELEASE_DATE = '2026-11-09';
+export const LATEST_VERSION = '0.1.7';
+export const LATEST_RELEASE_DATE = '2026-12-04';
 
 export type Version = {
   /** What the package.json said when the test ran. */
