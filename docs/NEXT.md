@@ -7,6 +7,20 @@ named after the task (`git checkout -b task/anchors`), pull `main` and run `npm 
 merge often. If two tasks touch the same file, keep the changes small and merge the first one before starting the
 second. Do not reformat files you are not changing.
 
+## Open: from the style showcase (2026-12-04, `docs/experiments/2026-12-styles-showcase.md`)
+
+- **WebGL on the real GPU.** Touches `src/browser.js`. WebGL now works on default settings, but via SwiftShader (CPU)
+  on macOS: a three.js 1080p page renders at ~7 fps (52.8 s for 12 s) and its `check` runs took 2-6 minutes. Find
+  out whether headless Chrome under begin-frame control can use Metal/ANGLE for WebGL, and keep 1 == N workers.
+- **`check` false alarms seen there.** Touches `src/check.js`. `still` on dark, sparse neon frames and on a slow
+  line-draw; `text-carried-over` on SVG shapes with no text and on 3D labels meant to stay; `text-overlap` between the
+  faces of a flip card whose back has `backface-visibility: hidden`. Repro pages: `bench/styles/runs/styles1/`
+  (local) or remake from the briefs in `bench/styles/briefs/`.
+- **Skill: three.js and style recipes.** Touches `skills/givemotion/references/javascript.md`, `styles.md`. A short
+  three.js recipe (local module import, render in `gm.onFrame`, project 3D points to place HTML labels). Recipes
+  for the looks agents built by hand: paper-cut layering, neon glow/bloom, isometric shading and depth order,
+  pen-plotter drawing, crisp pixel-art scaling. Agent-test before and after.
+
 ## Open: from the full code review (2026-11-27)
 
 Eight reviewers each took one area of the code and reproduced what they reported. Most findings are fixed (see

@@ -153,7 +153,10 @@ export function chromeArgs({ kind, beginFrame, gl = 'auto', scale = 1 }) {
   // path, which is 1.5-4x faster than compositing through an emulated GPU.
   if (mode === 'swiftshader') args.push('--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--disable-gpu-compositing');
   else if (mode === 'none') args.push('--disable-gpu');
-  else args.push('--ignore-gpu-blocklist', '--enable-gpu-rasterization');
+  // GPU path: headless Chrome under begin-frame control can still refuse a WebGL context (macOS: "GL_VENDOR =
+  // Disabled"), and Chrome no longer falls back to SwiftShader for WebGL unless told to. Without this, three.js and
+  // any other WebGL page fail on the default settings. Pages without WebGL are not affected.
+  else args.push('--ignore-gpu-blocklist', '--enable-gpu-rasterization', '--enable-unsafe-swiftshader');
   if (process.env.GIVEMOTION_CHROME_ARGS) args.push(...process.env.GIVEMOTION_CHROME_ARGS.split(/\s+/).filter(Boolean));
   if (beginFrame) {
     args.push('--deterministic-mode', '--enable-begin-frame-control', '--disable-threaded-animation', '--disable-threaded-scrolling',

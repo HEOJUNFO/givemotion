@@ -11,6 +11,55 @@ You describe the video in plain words. The agent builds it, looks at its own fra
 
 It is free and open source (MIT): no account, no seats, no fee per video, zero npm dependencies, and you can fork it and make it your own. Created by [Leonardo Grigorio](https://github.com/leonardogrig) as an independent project (formerly called *motionwright*). Full research paper and test videos: **[givemotion.org](https://givemotion.org)**.
 
+### One engine, twelve styles
+
+<table>
+<tr>
+<td width="33%" valign="top"><a href="https://givemotion.org/#style-paper-cut"><img src="docs/media/styles/paper-cut.gif" width="100%" alt="Paper-cut, a 12-second video made with givemotion by Gemini 4 Neon"></a><br><b>Paper-cut</b><br><sub>11.4 min · 206k tokens · <a href="website/public/videos/styles/paper-cut-1080.mp4">1080p MP4</a> · <a href="docs/experiments/data/2026-12-styles/paper-cut.json">prompt</a></sub></td>
+<td width="33%" valign="top"><a href="https://givemotion.org/#style-synthwave"><img src="docs/media/styles/synthwave.gif" width="100%" alt="Synthwave, a 12-second video made with givemotion by Gemini 4 Neon"></a><br><b>Synthwave</b><br><sub>9.8 min · 147k tokens · <a href="website/public/videos/styles/synthwave-1080.mp4">1080p MP4</a> · <a href="docs/experiments/data/2026-12-styles/synthwave.json">prompt</a></sub></td>
+<td width="33%" valign="top"><a href="https://givemotion.org/#style-isometric"><img src="docs/media/styles/isometric.gif" width="100%" alt="Isometric, a 12-second video made with givemotion by Gemini 4 Neon"></a><br><b>Isometric</b><br><sub>10.6 min · 179k tokens · <a href="website/public/videos/styles/isometric-1080.mp4">1080p MP4</a> · <a href="docs/experiments/data/2026-12-styles/isometric.json">prompt</a></sub></td>
+</tr>
+<tr>
+<td width="33%" valign="top"><a href="https://givemotion.org/#style-explainer-3d"><img src="docs/media/styles/explainer-3d.gif" width="100%" alt="3D explainer, a 12-second video made with givemotion by Gemini 4 Neon"></a><br><b>3D explainer</b><br><sub>45.4 min · 164k tokens · <a href="website/public/videos/styles/explainer-3d-1080.mp4">1080p MP4</a> · <a href="docs/experiments/data/2026-12-styles/explainer-3d.json">prompt</a></sub></td>
+<td width="33%" valign="top"><a href="https://givemotion.org/#style-data-3d"><img src="docs/media/styles/data-3d.gif" width="100%" alt="3D data chart, a 12-second video made with givemotion by Gemini 4 Neon"></a><br><b>3D data chart</b><br><sub>13.5 min · 201k tokens · <a href="website/public/videos/styles/data-3d-1080.mp4">1080p MP4</a> · <a href="docs/experiments/data/2026-12-styles/data-3d.json">prompt</a></sub></td>
+<td width="33%" valign="top"><a href="https://givemotion.org/#style-glow-atom"><img src="docs/media/styles/glow-atom.gif" width="100%" alt="Glow atom, a 12-second video made with givemotion by Gemini 4 Neon"></a><br><b>Glow atom</b><br><sub>10.9 min · 172k tokens · <a href="website/public/videos/styles/glow-atom-1080.mp4">1080p MP4</a> · <a href="docs/experiments/data/2026-12-styles/glow-atom.json">prompt</a></sub></td>
+</tr>
+<tr>
+<td width="33%" valign="top"><a href="https://givemotion.org/#style-cartoon-explainer"><img src="docs/media/styles/cartoon-explainer.gif" width="100%" alt="Cartoon explainer, a 12-second video made with givemotion by Gemini 4 Neon"></a><br><b>Cartoon explainer</b><br><sub>12.3 min · 194k tokens · <a href="website/public/videos/styles/cartoon-explainer-1080.mp4">1080p MP4</a> · <a href="docs/experiments/data/2026-12-styles/cartoon-explainer.json">prompt</a></sub></td>
+<td width="33%" valign="top"><a href="https://givemotion.org/#style-math-diagram"><img src="docs/media/styles/math-diagram.gif" width="100%" alt="Maths diagram, a 12-second video made with givemotion by Gemini 4 Neon"></a><br><b>Maths diagram</b><br><sub>17.5 min · 222k tokens · <a href="website/public/videos/styles/math-diagram-1080.mp4">1080p MP4</a> · <a href="docs/experiments/data/2026-12-styles/math-diagram.json">prompt</a></sub></td>
+<td width="33%" valign="top"><a href="https://givemotion.org/#style-domino-reveal"><img src="docs/media/styles/domino-reveal.gif" width="100%" alt="Domino reveal, a 12-second video made with givemotion by Gemini 4 Neon"></a><br><b>Domino reveal</b><br><sub>13.8 min · 209k tokens · <a href="website/public/videos/styles/domino-reveal-1080.mp4">1080p MP4</a> · <a href="docs/experiments/data/2026-12-styles/domino-reveal.json">prompt</a></sub></td>
+</tr>
+<tr>
+<td width="33%" valign="top"><a href="https://givemotion.org/#style-blueprint"><img src="docs/media/styles/blueprint.gif" width="100%" alt="Blueprint, a 12-second video made with givemotion by Gemini 4 Neon"></a><br><b>Blueprint</b><br><sub>11.3 min · 180k tokens · <a href="website/public/videos/styles/blueprint-1080.mp4">1080p MP4</a> · <a href="docs/experiments/data/2026-12-styles/blueprint.json">prompt</a></sub></td>
+<td width="33%" valign="top"><a href="https://givemotion.org/#style-bauhaus"><img src="docs/media/styles/bauhaus.gif" width="100%" alt="Bauhaus geometric, a 12-second video made with givemotion by Gemini 4 Neon"></a><br><b>Bauhaus geometric</b><br><sub>13.7 min · 197k tokens · <a href="website/public/videos/styles/bauhaus-1080.mp4">1080p MP4</a> · <a href="docs/experiments/data/2026-12-styles/bauhaus.json">prompt</a></sub></td>
+<td width="33%" valign="top"><a href="https://givemotion.org/#style-pixel-art"><img src="docs/media/styles/pixel-art.gif" width="100%" alt="Pixel art, a 12-second video made with givemotion by Gemini 4 Neon"></a><br><b>Pixel art</b><br><sub>16.9 min · 173k tokens · <a href="website/public/videos/styles/pixel-art-1080.mp4">1080p MP4</a> · <a href="docs/experiments/data/2026-12-styles/pixel-art.json">prompt</a></sub></td>
+</tr>
+</table>
+
+*Click a video to watch it at full 1920x1080 on [givemotion.org](https://givemotion.org/#styles). Each 12-second video was made by a fresh agent from a short brief and only this project's docs: Gemini 4 Neon at effort medium in the Antigravity CLI, one session per style. **Tested 4 December 2026** on givemotion 0.1.7 development code (main at `43c9290`; 3D explainer and pixel art on `ab91879`, which adds the WebGL fix). Not judged: showcases, one run each.*
+
+<details>
+<summary>Prompt, model, tokens and time for each style (table)</summary>
+
+| style | made in | tokens in / out | tool calls | prompt, brief and full record |
+|---|---|---|---|---|
+| Paper-cut | 11.4 min | 157k / 49k | 42 | [paper-cut.json](docs/experiments/data/2026-12-styles/paper-cut.json) |
+| Synthwave | 9.8 min | 112k / 35k | 36 | [synthwave.json](docs/experiments/data/2026-12-styles/synthwave.json) |
+| Isometric | 10.6 min | 131k / 49k | 36 | [isometric.json](docs/experiments/data/2026-12-styles/isometric.json) |
+| 3D explainer (three.js) | 45.4 min | 112k / 53k | 30 | [explainer-3d.json](docs/experiments/data/2026-12-styles/explainer-3d.json) |
+| 3D data chart | 13.5 min | 147k / 55k | 46 | [data-3d.json](docs/experiments/data/2026-12-styles/data-3d.json) |
+| Glow atom | 10.9 min | 126k / 46k | 37 | [glow-atom.json](docs/experiments/data/2026-12-styles/glow-atom.json) |
+| Cartoon explainer | 12.3 min | 134k / 60k | 38 | [cartoon-explainer.json](docs/experiments/data/2026-12-styles/cartoon-explainer.json) |
+| Maths diagram | 17.5 min | 157k / 65k | 51 | [math-diagram.json](docs/experiments/data/2026-12-styles/math-diagram.json) |
+| Domino reveal | 13.8 min | 148k / 60k | 43 | [domino-reveal.json](docs/experiments/data/2026-12-styles/domino-reveal.json) |
+| Blueprint | 11.3 min | 128k / 51k | 41 | [blueprint.json](docs/experiments/data/2026-12-styles/blueprint.json) |
+| Bauhaus geometric | 13.7 min | 139k / 58k | 51 | [bauhaus.json](docs/experiments/data/2026-12-styles/bauhaus.json) |
+| Pixel art | 16.9 min | 111k / 62k | 39 | [pixel-art.json](docs/experiments/data/2026-12-styles/pixel-art.json) |
+
+Tokens are the CLI's own counts (input not read from cache / output; thinking and cache reads are in each record). Minutes include the agent's own checks and renders; the 3D explainer's are mostly WebGL running on the CPU. Briefs and harness: [`bench/styles/`](bench/styles). Method, what went wrong and what it changed: [the report](docs/experiments/2026-12-styles-showcase.md).
+
+</details>
+
 If you are looking for a way to **make videos with Claude Code**, an **AI motion graphics tool you can run in your own project**, or a **free, open-source way to make videos with code** (an MIT alternative to Remotion and HyperFrames), this is it.
 
 <p>

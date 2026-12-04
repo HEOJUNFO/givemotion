@@ -1,0 +1,542 @@
+[
+  {
+    "id": "paper-cut",
+    "name": "Paper-cut",
+    "round": "styles1",
+    "date": "2026-12-04",
+    "givemotion": "0.1.7",
+    "commit": "43c9290",
+    "cli": "agy (Antigravity CLI) 1.5.24",
+    "model": "gemini-4-neon-medium",
+    "effort": "medium",
+    "minutes": 11.4,
+    "renderSeconds": 21.2,
+    "tokens": {
+      "input": 157065,
+      "output": 49105,
+      "thinking": 11350,
+      "cacheRead": 1618390,
+      "total": 206170,
+      "perStepSum": {
+        "input": 157065,
+        "output": 49105,
+        "thinking": 11350,
+        "cacheRead": 1618390
+      }
+    },
+    "toolCalls": 42,
+    "gmCommands": {
+      "check": 4,
+      "snapshot": 4,
+      "review": 0,
+      "still": 2,
+      "render": 1
+    },
+    "codeLines": 1118,
+    "seconds": 12,
+    "video": {
+      "src": "/videos/styles/paper-cut.mp4",
+      "full": "/videos/styles/paper-cut-1080.mp4",
+      "poster": "/videos/styles/paper-cut.webp",
+      "width": 1920,
+      "height": 1080
+    },
+    "gif": "docs/media/styles/paper-cut.gif",
+    "record": "docs/experiments/data/2026-12-styles/paper-cut.json"
+  },
+  {
+    "id": "synthwave",
+    "name": "Synthwave",
+    "round": "styles1",
+    "date": "2026-12-04",
+    "givemotion": "0.1.7",
+    "commit": "43c9290",
+    "cli": "agy (Antigravity CLI) 1.5.24",
+    "model": "gemini-4-neon-medium",
+    "effort": "medium",
+    "minutes": 9.8,
+    "renderSeconds": 20.8,
+    "tokens": {
+      "input": 112025,
+      "output": 35001,
+      "thinking": 10362,
+      "cacheRead": 1372082,
+      "total": 147026,
+      "perStepSum": {
+        "input": 112025,
+        "output": 35001,
+        "thinking": 10362,
+        "cacheRead": 1372082
+      }
+    },
+    "toolCalls": 36,
+    "gmCommands": {
+      "check": 3,
+      "snapshot": 2,
+      "review": 1,
+      "still": 0,
+      "render": 1
+    },
+    "codeLines": 994,
+    "seconds": 12,
+    "video": {
+      "src": "/videos/styles/synthwave.mp4",
+      "full": "/videos/styles/synthwave-1080.mp4",
+      "poster": "/videos/styles/synthwave.webp",
+      "width": 1920,
+      "height": 1080
+    },
+    "gif": "docs/media/styles/synthwave.gif",
+    "record": "docs/experiments/data/2026-12-styles/synthwave.json"
+  },
+  {
+    "id": "isometric",
+    "name": "Isometric",
+    "round": "styles1",
+    "date": "2026-12-04",
+    "givemotion": "0.1.7",
+    "commit": "43c9290",
+    "cli": "agy (Antigravity CLI) 1.5.24",
+    "model": "gemini-4-neon-medium",
+    "effort": "medium",
+    "minutes": 10.6,
+    "renderSeconds": 8.2,
+    "tokens": {
+      "input": 130607,
+      "output": 48616,
+      "thinking": 14951,
+      "cacheRead": 953401,
+      "total": 179223,
+      "perStepSum": {
+        "input": 130607,
+        "output": 48616,
+        "thinking": 14951,
+        "cacheRead": 953401
+      }
+    },
+    "toolCalls": 36,
+    "gmCommands": {
+      "check": 1,
+      "snapshot": 1,
+      "review": 2,
+      "still": 0,
+      "render": 1
+    },
+    "codeLines": 1189,
+    "seconds": 12,
+    "video": {
+      "src": "/videos/styles/isometric.mp4",
+      "full": "/videos/styles/isometric-1080.mp4",
+      "poster": "/videos/styles/isometric.webp",
+      "width": 1920,
+      "height": 1080
+    },
+    "gif": "docs/media/styles/isometric.gif",
+    "record": "docs/experiments/data/2026-12-styles/isometric.json"
+  },
+  {
+    "id": "explainer-3d",
+    "name": "3D explainer",
+    "round": "styles2",
+    "date": "2026-12-04",
+    "givemotion": "0.1.7",
+    "commit": "ab91879",
+    "cli": "agy (Antigravity CLI) 1.5.24",
+    "model": "gemini-4-neon-medium",
+    "effort": "medium",
+    "minutes": 45.4,
+    "renderSeconds": 52.8,
+    "tokens": {
+      "input": 111581,
+      "output": 52546,
+      "thinking": 14756,
+      "cacheRead": 1535721,
+      "total": 164127,
+      "perStepSum": {
+        "input": 105434,
+        "output": 51480,
+        "thinking": 14104,
+        "cacheRead": 1270602
+      }
+    },
+    "toolCalls": 30,
+    "gmCommands": {
+      "check": 2,
+      "snapshot": 3,
+      "review": 0,
+      "still": 0,
+      "render": 1
+    },
+    "codeLines": 991,
+    "seconds": 12,
+    "video": {
+      "src": "/videos/styles/explainer-3d.mp4",
+      "full": "/videos/styles/explainer-3d-1080.mp4",
+      "poster": "/videos/styles/explainer-3d.webp",
+      "width": 1920,
+      "height": 1080
+    },
+    "gif": "docs/media/styles/explainer-3d.gif",
+    "record": "docs/experiments/data/2026-12-styles/explainer-3d.json"
+  },
+  {
+    "id": "data-3d",
+    "name": "3D data chart",
+    "round": "styles1",
+    "date": "2026-12-04",
+    "givemotion": "0.1.7",
+    "commit": "43c9290",
+    "cli": "agy (Antigravity CLI) 1.5.24",
+    "model": "gemini-4-neon-medium",
+    "effort": "medium",
+    "minutes": 13.5,
+    "renderSeconds": 16.3,
+    "tokens": {
+      "input": 146608,
+      "output": 54644,
+      "thinking": 13672,
+      "cacheRead": 1657007,
+      "total": 201252,
+      "perStepSum": {
+        "input": 146608,
+        "output": 54644,
+        "thinking": 13672,
+        "cacheRead": 1657007
+      }
+    },
+    "toolCalls": 46,
+    "gmCommands": {
+      "check": 3,
+      "snapshot": 3,
+      "review": 1,
+      "still": 0,
+      "render": 1
+    },
+    "codeLines": 878,
+    "seconds": 12,
+    "video": {
+      "src": "/videos/styles/data-3d.mp4",
+      "full": "/videos/styles/data-3d-1080.mp4",
+      "poster": "/videos/styles/data-3d.webp",
+      "width": 1920,
+      "height": 1080
+    },
+    "gif": "docs/media/styles/data-3d.gif",
+    "record": "docs/experiments/data/2026-12-styles/data-3d.json"
+  },
+  {
+    "id": "glow-atom",
+    "name": "Glow atom",
+    "round": "styles1",
+    "date": "2026-12-04",
+    "givemotion": "0.1.7",
+    "commit": "43c9290",
+    "cli": "agy (Antigravity CLI) 1.5.24",
+    "model": "gemini-4-neon-medium",
+    "effort": "medium",
+    "minutes": 10.9,
+    "renderSeconds": 9,
+    "tokens": {
+      "input": 126063,
+      "output": 46201,
+      "thinking": 11546,
+      "cacheRead": 1147619,
+      "total": 172264,
+      "perStepSum": {
+        "input": 126063,
+        "output": 46201,
+        "thinking": 11546,
+        "cacheRead": 1147619
+      }
+    },
+    "toolCalls": 37,
+    "gmCommands": {
+      "check": 3,
+      "snapshot": 3,
+      "review": 0,
+      "still": 0,
+      "render": 1
+    },
+    "codeLines": 932,
+    "seconds": 12,
+    "video": {
+      "src": "/videos/styles/glow-atom.mp4",
+      "full": "/videos/styles/glow-atom-1080.mp4",
+      "poster": "/videos/styles/glow-atom.webp",
+      "width": 1920,
+      "height": 1080
+    },
+    "gif": "docs/media/styles/glow-atom.gif",
+    "record": "docs/experiments/data/2026-12-styles/glow-atom.json"
+  },
+  {
+    "id": "cartoon-explainer",
+    "name": "Cartoon explainer",
+    "round": "styles1",
+    "date": "2026-12-04",
+    "givemotion": "0.1.7",
+    "commit": "43c9290",
+    "cli": "agy (Antigravity CLI) 1.5.24",
+    "model": "gemini-4-neon-medium",
+    "effort": "medium",
+    "minutes": 12.3,
+    "renderSeconds": 5.3,
+    "tokens": {
+      "input": 134092,
+      "output": 59884,
+      "thinking": 15143,
+      "cacheRead": 1511561,
+      "total": 193976,
+      "perStepSum": {
+        "input": 134092,
+        "output": 59884,
+        "thinking": 15143,
+        "cacheRead": 1511561
+      }
+    },
+    "toolCalls": 38,
+    "gmCommands": {
+      "check": 4,
+      "snapshot": 4,
+      "review": 1,
+      "still": 0,
+      "render": 1
+    },
+    "codeLines": 851,
+    "seconds": 12,
+    "video": {
+      "src": "/videos/styles/cartoon-explainer.mp4",
+      "full": "/videos/styles/cartoon-explainer-1080.mp4",
+      "poster": "/videos/styles/cartoon-explainer.webp",
+      "width": 1920,
+      "height": 1080
+    },
+    "gif": "docs/media/styles/cartoon-explainer.gif",
+    "record": "docs/experiments/data/2026-12-styles/cartoon-explainer.json"
+  },
+  {
+    "id": "math-diagram",
+    "name": "Maths diagram",
+    "round": "styles1",
+    "date": "2026-12-04",
+    "givemotion": "0.1.7",
+    "commit": "43c9290",
+    "cli": "agy (Antigravity CLI) 1.5.24",
+    "model": "gemini-4-neon-medium",
+    "effort": "medium",
+    "minutes": 17.5,
+    "renderSeconds": 14.2,
+    "tokens": {
+      "input": 157153,
+      "output": 65032,
+      "thinking": 23107,
+      "cacheRead": 2451840,
+      "total": 222185,
+      "perStepSum": {
+        "input": 157153,
+        "output": 65032,
+        "thinking": 23107,
+        "cacheRead": 2451840
+      }
+    },
+    "toolCalls": 51,
+    "gmCommands": {
+      "check": 2,
+      "snapshot": 0,
+      "review": 4,
+      "still": 0,
+      "render": 1
+    },
+    "codeLines": 396,
+    "seconds": 12,
+    "video": {
+      "src": "/videos/styles/math-diagram.mp4",
+      "full": "/videos/styles/math-diagram-1080.mp4",
+      "poster": "/videos/styles/math-diagram.webp",
+      "width": 1920,
+      "height": 1080
+    },
+    "gif": "docs/media/styles/math-diagram.gif",
+    "record": "docs/experiments/data/2026-12-styles/math-diagram.json"
+  },
+  {
+    "id": "domino-reveal",
+    "name": "Domino reveal",
+    "round": "styles1",
+    "date": "2026-12-04",
+    "givemotion": "0.1.7",
+    "commit": "43c9290",
+    "cli": "agy (Antigravity CLI) 1.5.24",
+    "model": "gemini-4-neon-medium",
+    "effort": "medium",
+    "minutes": 13.8,
+    "renderSeconds": 7.8,
+    "tokens": {
+      "input": 148223,
+      "output": 60473,
+      "thinking": 23501,
+      "cacheRead": 1315363,
+      "total": 208696,
+      "perStepSum": {
+        "input": 148223,
+        "output": 60473,
+        "thinking": 23501,
+        "cacheRead": 1315363
+      }
+    },
+    "toolCalls": 43,
+    "gmCommands": {
+      "check": 4,
+      "snapshot": 4,
+      "review": 1,
+      "still": 0,
+      "render": 1
+    },
+    "codeLines": 657,
+    "seconds": 12,
+    "video": {
+      "src": "/videos/styles/domino-reveal.mp4",
+      "full": "/videos/styles/domino-reveal-1080.mp4",
+      "poster": "/videos/styles/domino-reveal.webp",
+      "width": 1920,
+      "height": 1080
+    },
+    "gif": "docs/media/styles/domino-reveal.gif",
+    "record": "docs/experiments/data/2026-12-styles/domino-reveal.json"
+  },
+  {
+    "id": "blueprint",
+    "name": "Blueprint",
+    "round": "styles1",
+    "date": "2026-12-04",
+    "givemotion": "0.1.7",
+    "commit": "43c9290",
+    "cli": "agy (Antigravity CLI) 1.5.24",
+    "model": "gemini-4-neon-medium",
+    "effort": "medium",
+    "minutes": 11.3,
+    "renderSeconds": 13.3,
+    "tokens": {
+      "input": 128458,
+      "output": 51094,
+      "thinking": 15490,
+      "cacheRead": 1647293,
+      "total": 179552,
+      "perStepSum": {
+        "input": 128458,
+        "output": 51094,
+        "thinking": 15490,
+        "cacheRead": 1647293
+      }
+    },
+    "toolCalls": 41,
+    "gmCommands": {
+      "check": 3,
+      "snapshot": 4,
+      "review": 0,
+      "still": 1,
+      "render": 1
+    },
+    "codeLines": 713,
+    "seconds": 12,
+    "video": {
+      "src": "/videos/styles/blueprint.mp4",
+      "full": "/videos/styles/blueprint-1080.mp4",
+      "poster": "/videos/styles/blueprint.webp",
+      "width": 1920,
+      "height": 1080
+    },
+    "gif": "docs/media/styles/blueprint.gif",
+    "record": "docs/experiments/data/2026-12-styles/blueprint.json"
+  },
+  {
+    "id": "bauhaus",
+    "name": "Bauhaus geometric",
+    "round": "styles1",
+    "date": "2026-12-04",
+    "givemotion": "0.1.7",
+    "commit": "43c9290",
+    "cli": "agy (Antigravity CLI) 1.5.24",
+    "model": "gemini-4-neon-medium",
+    "effort": "medium",
+    "minutes": 13.7,
+    "renderSeconds": 6.4,
+    "tokens": {
+      "input": 139047,
+      "output": 57834,
+      "thinking": 25485,
+      "cacheRead": 1779402,
+      "total": 196881,
+      "perStepSum": {
+        "input": 139047,
+        "output": 57834,
+        "thinking": 25485,
+        "cacheRead": 1779402
+      }
+    },
+    "toolCalls": 51,
+    "gmCommands": {
+      "check": 4,
+      "snapshot": 2,
+      "review": 2,
+      "still": 0,
+      "render": 1
+    },
+    "codeLines": 424,
+    "seconds": 12,
+    "video": {
+      "src": "/videos/styles/bauhaus.mp4",
+      "full": "/videos/styles/bauhaus-1080.mp4",
+      "poster": "/videos/styles/bauhaus.webp",
+      "width": 1920,
+      "height": 1080
+    },
+    "gif": "docs/media/styles/bauhaus.gif",
+    "record": "docs/experiments/data/2026-12-styles/bauhaus.json"
+  },
+  {
+    "id": "pixel-art",
+    "name": "Pixel art",
+    "round": "styles2",
+    "date": "2026-12-04",
+    "givemotion": "0.1.7",
+    "commit": "ab91879",
+    "cli": "agy (Antigravity CLI) 1.5.24",
+    "model": "gemini-4-neon-medium",
+    "effort": "medium",
+    "minutes": 16.9,
+    "renderSeconds": 5.8,
+    "tokens": {
+      "input": 110896,
+      "output": 62190,
+      "thinking": 12282,
+      "cacheRead": 1136607,
+      "total": 173086,
+      "perStepSum": {
+        "input": 108577,
+        "output": 61700,
+        "thinking": 12188,
+        "cacheRead": 1032077
+      }
+    },
+    "toolCalls": 39,
+    "gmCommands": {
+      "check": 4,
+      "snapshot": 4,
+      "review": 2,
+      "still": 0,
+      "render": 1
+    },
+    "codeLines": 1336,
+    "seconds": 12,
+    "video": {
+      "src": "/videos/styles/pixel-art.mp4",
+      "full": "/videos/styles/pixel-art-1080.mp4",
+      "poster": "/videos/styles/pixel-art.webp",
+      "width": 1920,
+      "height": 1080
+    },
+    "gif": "docs/media/styles/pixel-art.gif",
+    "record": "docs/experiments/data/2026-12-styles/pixel-art.json"
+  }
+]

@@ -2,6 +2,7 @@
 import '../styles/site.css';
 import Video from '../components/Video.astro';
 import VideoScript from '../components/VideoScript.astro';
+import StyleGallery from '../components/StyleGallery.astro';
 import {
   REPO, SITE, blob, LATEST_VERSION, LATEST_RELEASE_DATE,
   showcases, trend, allSets, rounds, roundsMeta, r8Crops, type Showcase,
@@ -162,6 +163,7 @@ const jsonLd = {
     <div class="wide">
       <a class="name" href="/"><img src="/favicon.svg" alt="" width="22" height="22" />givemotion</a>
       <nav aria-label="Sections">
+        <a href="#styles">Styles</a>
         <a href="#method">Method</a>
         <a href="#evaluation">Evaluation</a>
         <a href="#videos">Videos</a>
@@ -186,6 +188,18 @@ const jsonLd = {
         <li><a href="#cite">Cite</a></li>
       </ul>
     </div>
+
+    <!-- ============================================================ STYLES -->
+    <div style="margin-top:44px"><StyleGallery /></div>
+    <p class="col table-note" style="margin-top:14px">
+      <b>One engine, twelve styles.</b> Click a video to watch it at 1920x1080. Each 12-second video was made by a fresh agent from a short brief and only the
+      docs: Gemini 4 Neon at effort medium in the Antigravity CLI, one session per style. Not judged: showcases, one
+      run each. Tokens are the CLI's own count (input not read from cache, plus output); each “prompt” link opens the
+      run's record: the full prompt and brief, every token count (thinking and cache reads too), tool calls and times.
+      <span class="cap-meta">Tested <time datetime="2026-12-04">4 Dec 2026</time> · givemotion 0.1.7 development code
+      (main at 43c9290; 3D explainer and pixel art on ab91879, which adds the WebGL fix) · Gemini 4 Neon (medium),
+      Antigravity CLI 1.5.24. <a href={blob('docs/experiments/2026-12-styles-showcase.md')} rel="noopener">Report</a>.</span>
+    </p>
 
     <figure class="col" style="margin-top:44px">
       <Video {...by('models').video} label={by('models').title} eager />

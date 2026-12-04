@@ -1,0 +1,91 @@
+---
+// The style gallery: every tile plays a light 640x360 preview on loop (muted, loaded when it scrolls into view);
+// a click opens a modal that plays the full 1920x1080 file with controls. #style-<id> in the URL opens that modal,
+// so the README can link straight to one video.
+import styles from '../data/styles.json';
+import { blob } from '../data/tests';
+const kTok = (n: number) => `${Math.round(n / 1000)}k`;
+---
+<div class="wide style-grid" id="styles">
+  {styles.map((s) => (
+    <figure id={`style-${s.id}`}>
+      <button type="button" class="style-tile" data-full={s.video.full} data-name={s.name} aria-label={`Watch ${s.name} at 1080p`}>
+        <video muted loop playsinline preload="none" poster={s.video.poster} data-src={s.video.src} width="640" height="360"></video>
+        <span class="style-hd" aria-hidden="true">1080p</span>
+      </button>
+      <figcaption><b>{s.name}</b> · {s.minutes} min · {kTok(s.tokens.input + s.tokens.output)} tokens · <a href={blob(s.record)} rel="noopener">prompt</a></figcaption>
+    </figure>
+  ))}
+</div>
+
+<dialog class="style-modal" aria-label="Video">
+  <div class="style-modal-box">
+    <div class="style-modal-bar"><span class="style-modal-title"></span><button type="button" class="style-modal-close" aria-label="Close">✕</button></div>
+    <video controls playsinline width="1920" height="1080"></video>
+  </div>
+</dialog>
+
+<style>
+  .style-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .style-grid figure { margin: 0; }
+  .style-tile { all: unset; display: block; position: relative; width: 100%; aspect-ratio: 16 / 9; cursor: zoom-in;
+    background: #0e1312; border-radius: 4px; overflow: hidden; }
+  .style-tile video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+  .style-hd { position: absolute; right: 8px; bottom: 8px; font: 600 .7rem var(--sans); color: #fff;
+    background: rgba(14, 19, 18, .78); padding: 3px 8px; border-radius: 999px; opacity: 0; transition: opacity .15s; }
+  .style-tile:hover .style-hd, .style-tile:focus-visible .style-hd { opacity: 1; }
+  .style-tile:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  /* the open dialog fills the window and centres its box, whatever the page's margin resets */
+  .style-modal { border: 0; padding: 0; margin: 0; background: transparent; max-width: none; max-height: none; }
+  .style-modal[open] { position: fixed; inset: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+  .style-modal::backdrop { background: rgba(5, 8, 8, .86); }
+  .style-modal-box { width: min(96vw, calc((100vh - 64px) * 16 / 9)); background: #0e1312; border-radius: 6px; overflow: hidden; }
+  .style-modal-bar { display: flex; align-items: center; justify-content: space-between; padding: 8px 10px 8px 14px;
+    color: #fff; font: 600 .9rem var(--sans); }
+  .style-modal-close { all: unset; cursor: pointer; padding: 2px 8px; border-radius: 4px; font-size: 1rem; }
+  .style-modal-close:hover, .style-modal-close:focus-visible { background: rgba(255, 255, 255, .12); }
+  .style-modal video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: #000; }
+  @media (max-width: 760px) { .style-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (prefers-reduced-motion: reduce) { .style-hd { transition: none; } }
+</style>
+
+<script is:inline>
+  (() => {
+    const grid = document.getElementById('styles');
+    if (!grid) return;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // previews: load and play only while on screen
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        const v = e.target;
+        if (e.isIntersecting) { if (!v.src) v.src = v.dataset.src; if (!still) v.play().catch(() => {}); }
+        else v.pause();
+      }
+    }, { rootMargin: '200px' });
+    grid.querySelectorAll('video[data-src]').forEach((v) => io.observe(v));
+
+    const modal = document.querySelector('.style-modal');
+    const mv = modal.querySelector('video');
+    const open = (tile, push) => {
+      modal.querySelector('.style-modal-title').textContent = `${tile.dataset.name} · 1920x1080`;
+      mv.src = tile.dataset.full;
+      modal.showModal();
+      mv.play().catch(() => {});
+      if (push) history.replaceState(null, '', `#${tile.closest('figure').id}`);
+    };
+    const close = () => modal.close();
+    modal.addEventListener('close', () => {
+      mv.pause(); mv.removeAttribute('src'); mv.load();
+      if (location.hash.startsWith('#style-')) history.replaceState(null, '', '#styles');
+    });
+    grid.addEventListener('click', (e) => { const t = e.target.closest('.style-tile'); if (t) open(t, true); });
+    modal.querySelector('.style-modal-close').addEventListener('click', close);
+    modal.addEventListener('click', (e) => { if (e.target === modal) close(); });
+    const fromHash = () => {
+      const fig = location.hash.startsWith('#style-') && document.getElementById(location.hash.slice(1));
+      if (fig) { fig.scrollIntoView({ block: 'center' }); open(fig.querySelector('.style-tile'), false); }
+    };
+    fromHash();
+    addEventListener('hashchange', fromHash);
+  })();
+</script>

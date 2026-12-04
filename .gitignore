@@ -13,7 +13,9 @@ snapshots/
 *.mp3
 *.wav
 !docs/media/*.gif
+!docs/media/styles/*.gif
 !website/public/media/*.mp4
+!website/public/videos/**/*.mp4
 
 # Secrets and local config: never commit these
 .env
@@ -59,3 +61,4 @@ benchmarks/vs-hyperframes/gm/
 benchmarks/vs-hyperframes/hf/
 bench/agents/
 test/fixtures/media/
+bench/styles/runs/

@@ -1,0 +1,63 @@
+{
+  "style": "cartoon-explainer",
+  "round": "styles1",
+  "date": "2026-12-04",
+  "engine": {
+    "version": "0.1.7",
+    "commit": "43c9290"
+  },
+  "maker": {
+    "cli": "agy (Antigravity CLI)",
+    "cliVersion": "1.5.24",
+    "model": "gemini-4-neon-medium",
+    "effort": "medium"
+  },
+  "machine": "Apple M4 Pro, 12 cores, macOS 26.5.2",
+  "prompt": "You are making a short video with givemotion, an engine that turns HTML + CSS (+ JS) into MP4.\nYou have never used it before. Work the way a normal user would.\n\nYour folder: bench/styles/runs/styles1/cartoon-explainer\n- `brief.md`: what to make. Read it first and follow it (size, length, style, copy, storyboard).\n- `SKILL.md`: the docs. Read SKILL.md, and the reference files it points you to, before writing code.\n- `blocks/`: ready-made blocks you may use (each file's header explains it).\n- `./gm`: the givemotion command. Where the docs say `npx givemotion ...`, run `./gm ...` instead\n  (for example `./gm check video.html`, `./gm snapshot video.html -o snap`, `./gm render video.html -o out/video.mp4`).\n\nRules\n- Work only inside your folder. Do not read anything outside it (no engine source, no other projects on the disk).\n  Do not use the network.\n- Write the composition as `video.html` in your folder (plus any CSS/JS files you want next to it).\n- Use the loop from the docs: write, `check`, `snapshot`, open the contact sheet image and look at it, fix, repeat.\n  Look at your frames before you call it done.\n- Aim for real motion design in the brief's style, not slides.\n- Budget: about 25 minutes. Then render the final video to `out/video.mp4`.\n\nFriction log: keep `FRICTION.md` (template in your folder). Add an entry each time something is hard, confusing,\nmissing or broken, tagged `engine` (the engine lacks or botches a tool), `docs` (unclear or missing docs) or `agent`\n(your own mistake). Fill in its summary at the end.\n\nWhen you are done, reply with: the path of the video, its length, how many check/snapshot rounds you did, and the\nthree biggest problems from your friction log.\n",
+  "brief": "# Style: Cartoon explainer\n\n**\"Where does rain come from?\"**: a friendly flat cartoon explainer for kids.\n\nLook: flat vector characters with thick rounded outlines, bright cheerful colours, simple faces with expressions\n(eyes that blink, mouths that change). Bouncy squash-and-stretch motion, everything alive.\n\nStoryboard:\n1. 0-3 s: a smiling sun shines on a blue sea; a cute water droplet character with a face rises out of the sea,\n   stretches and waves.\n2. 3-6 s: the droplet floats up (evaporation), with a label `evaporation`; it joins other droplets to form a cloud\n   with a face, which puffs up.\n3. 6-9 s: the cloud turns grey and grumpy, shakes, and raindrop characters fall to the hills with a label\n   `rain`; they slide down a river back to the sea.\n4. 9-12 s: title `The water cycle` (Nunito, extra bold) with an arrow loop around the scene, the sun winks; held.\n\n## Common spec (every style)\n\n- 1920x1080, 30 fps, exactly 12 seconds. Silent (no audio).\n- Everything is drawn by you in HTML/CSS/SVG/canvas/JS. No images, clip art or downloaded assets; no network.\n- Fonts: givemotion's built-in fonts (Inter, JetBrains Mono, Playfair Display, Space Grotesk, Bebas Neue, Nunito, Caveat).\n- The style is the point: someone who sees one frame should name the style at once, and the motion should feel\n  native to it (how paper moves is not how neon moves). It must look like motion design, not slides.\n- The last 2 seconds hold a clean, readable end frame (it is also the poster image).\n",
+  "started": "2026-12-04T17:01:58.095Z",
+  "finished": "2026-12-04T17:14:14.218Z",
+  "minutes": 12.3,
+  "agentSeconds": 732.383526,
+  "status": "SUCCESS",
+  "turns": 1,
+  "tokens": {
+    "input": 134092,
+    "output": 59884,
+    "thinking": 15143,
+    "cacheRead": 1511561,
+    "total": 193976,
+    "perStepSum": {
+      "input": 134092,
+      "output": 59884,
+      "thinking": 15143,
+      "cacheRead": 1511561
+    }
+  },
+  "toolCalls": 38,
+  "tools": {
+    "read_file": 17,
+    "run_command": 12,
+    "update_steps": 5,
+    "write_file": 3,
+    "edit_file": 1
+  },
+  "gmCommands": {
+    "check": 4,
+    "snapshot": 4,
+    "review": 1,
+    "still": 0,
+    "render": 1
+  },
+  "codeLines": 851,
+  "video": {
+    "seconds": 12,
+    "width": 1920,
+    "height": 1080,
+    "fps": "30/1",
+    "bytes": 2393518
+  },
+  "conversationId": "c83eb35c-049c-42ef-826f-64934d0400d4",
+  "renderSeconds": 5.3,
+  "renderNote": "node src/cli.js render, default settings, cold (parts cache cleared), one at a time, Apple M4 Pro, 12 cores, macOS 26.5.2"
+}
