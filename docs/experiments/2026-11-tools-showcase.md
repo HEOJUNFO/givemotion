@@ -8,8 +8,8 @@ its own folder. Then six blind Opus judges scored the three videos, and one vide
 <img src="../media/tools-showcase.gif" width="100%" alt="The FLUX opener made with givemotion, HyperFrames and Remotion, playing side by side in a 2x2 grid with a scoreboard tile">
 
 One brief and one run per tool is a showcase, not a benchmark: a second run of the same maker would score
-differently. Read the numbers with that in mind. The wider givemotion vs Remotion test (9 briefs, 2 runs each) is
-[2026-10-vs-remotion.md](2026-10-vs-remotion.md).
+differently. Read the numbers with that in mind. The wider comparison, sixteen random briefs with two makers per tool in
+the last rounds, is [2026-11-random-briefs.md](2026-11-random-briefs.md).
 
 ## Results
 

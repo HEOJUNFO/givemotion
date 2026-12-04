@@ -14,7 +14,6 @@ snapshots/
 *.wav
 !docs/media/*.gif
 !website/public/media/*.mp4
-!website/public/videos/**/*.mp4
 
 # Secrets and local config: never commit these
 .env

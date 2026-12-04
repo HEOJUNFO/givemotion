@@ -20,9 +20,6 @@ Eight reviewers each took one area of the code and reproduced what they reported
 - Encoders that need even sizes (`--hardware`) get odd sizes from `--width`/`--height` or the page: refuse them up front.
 - A `to()` with a relative end (`'+=100'`) that starts while an earlier tween on the property still runs is relative to
   that tween's end value, not to where the element is at that moment.
-- `render()` used as a library (not the CLI) and stopped with Ctrl+C leaves its temporary folder (`gm-render-*`, finished
-  parts, GBs at 4K): the CLI cleans up through `handleSignals`. Install the handlers for the render's duration when
-  the process has none, or document it in `src/types/api.d.ts`.
 - Windows: `spawn('ffmpeg')` and `spawn('tar')` without a full path look in the current folder before PATH, so an
   `ffmpeg.exe` in a cloned project could run. Resolve the binary from PATH ourselves.
 - `check` could warn on `{{data.…}}` in an unquoted attribute or inside a `<script>` (a service that renders untrusted
@@ -62,26 +59,12 @@ Eight reviewers each took one area of the code and reproduced what they reported
   revalidated (ETag) instead of cached for a year (a replaced music.mp3 kept its old beats in `dev`). The parts
   fingerprint includes the browser binary, the capture mode and `--gl`. The render log no longer says "the page uses
   requestAnimationFrame" for every render without motion blur; the docs say motion blur is off by default.
+- `render()` used as a library and stopped with Ctrl+C removes its temporary folder (signal handlers are installed when
+  the process has none).
+- Rounds 7-8: the makers' renders were never kept, so the 36 dead video links and their pages are gone (scores stay in
+  the reports); the unsourced "9-brief givemotion vs Remotion (October 2026)" claim is removed from the README.
 - Removed dead code and the last React/JSX mentions in shipped docs; documented `--lossless`, `--no-reuse`, `--gl`,
   `--timeout`, `--verbose`; `styles.md` has a row in SKILL.md's table.
-
-## Done 2026-11-27 (from the full code review)
-
-- `check` reports what the page itself got wrong: a top-level script that throws, an `onFrame`/tween/timer callback
-  that throws during the video (with the time it first happened), `console.error`, files that 404 or fail to load
-  (remote ones, and a `fetch()` the page may handle, are warnings). It said "No problems found" and exited 0 for all of
-  these, while `snapshot` and `render` showed them. The same report for 1 and N browsers. (`src/check.js`
-  `pushPageProblems`; a page records each error once, at most 50 of a kind, `src/browser.js`)
-- Layout tweens land on the right values: the start of a `width`/`height`/`left`/`margin`… tween is read with its scene
-  displayed (a scene that was not on screen at a page's first frame gave '50%' or 'auto': a bar grew from the wrong
-  width in a 1-worker render, 1 != N workers, a still != the render), and a tween between units (`0px` → `100%`, and
-  `'+=20%'` on a width read in px) mixes in a `calc()` resolved against the element's own box (a progress bar tweened to
-  100% ran to the frame's width).
-- Video frames no longer depend on where their extraction started: a clip whose frame rate differs from the video's
-  (25 fps footage in a 24 or 30 fps video) showed the next source frame in jobs that started off its frame grid, so 1
-  worker != N workers, a still != the render, and a still taken first changed later renders through the frame cache.
-  Decoding now starts at a keyframe before the asked time with the file's own timestamps, the grid anchored at exactly
-  0 and the frames before the asked one dropped by index (`trim`).
 
 ## Open: sub-agents on long videos (found 2026-11-18)
 
@@ -120,23 +103,6 @@ scale3d; the grid section went from 23 s to 17 s per 15 frames), and `check` dra
 30 s on this page). Still open: measure where a heavy frame's time goes (layer count, raster vs composite), as in
 `docs/experiments/2026-10-t7-speed.md`. Repro: the round's page (kept locally).
 
-## Done 2026-11-06 (from the agent rounds)
-
-- Path morphs: convex shapes blend support points (balanced, convex in-betweens), star-shaped ones blend radius by
-  direction, overshoot grows the shape instead of denting it.
-- Camera: 3D worlds keep their depth proportions at any zoom (the ancestor's perspective becomes P / zoom); a 1 s+ shot on
-  the same subject rests instead of drifting with its neighbours (`blend: true` keeps the flow).
-- `data-split="chars"` keeps graphemes (emoji sequences, marks) and words of joined scripts (Arabic…) whole.
-- `check`: `mirrored-text`, a passing color on `low-contrast`, pictures at half scale.
-- `snapshot --trail` (onion skin of a move), `data-sketch-boil` (hand-drawn line boil), `data-sketch-ink` (tapered,
-  pressure-varied strokes that still draw on), `gm.path.stream` (items flowing along a path).
-- No banding on dark gradients (frames captured at JPEG 98, not 92). Renders no longer fail with "Another frame is
-  pending" on heavy pages (one beginFrame request at a time).
-- `check`: `orphan-word`, `text-carried-over`, letters split into spans count as words (`short-hold`).
-- Skill: plant the next set early, effects off the hero, holds inside their beat, audit each beat against the brief
-  before rendering, mask rises fade in, prefer the engine's drawing tools, what `onFrame` draws gets no auto blur.
-- Fair rounds on random briefs: `docs/experiments/2026-11-random-briefs.md` (kit in `data/2026-11-random-briefs/`).
-
 ## Decided: motion blur off by default (2026-11-06)
 
 Touches `src/render.js` (`resolveMotionBlur`, `velocityBlur`, `AUTO_BLUR`). Across the agent rounds
@@ -171,31 +137,6 @@ From the other tools' docs (features only, never their code) and our rounds. Whe
 - [engine, optional, local] `transcribe` writing the word-timed file givemotion already reads; loudness normalisation.
 - [skill] Token cost: the maker read ~25k tokens of references against ~14k for the others; tighten the references the
   makers read most (camera, timeline, javascript, review, techniques).
-
-## Done in the October 2026 session (for context)
-
-- **Test harness** `bench/agents/` (briefs, maker/judge prompts, friction template, `round.js setup/render/sheets/add/pack/results`,
-  frozen engine per round). How to run a round: `bench/agents/README.md`.
-- **T2** round-3 examples vs the old ones: 7.9 vs 3.7 (`docs/experiments/2026-10-t2-examples.md`).
-- **T3** hand-drawn: `data-sketch`, `gm.sketch`, `data-sketch-mark`, Caveat font, `write`, `gm.connect`, `gm.rect`,
-  `fit: 'content'`, many check fixes. Three agent rounds; the last one beat the no-tools baseline on every judge
-  (7.6 vs 6.7) and the versions made with another framework were behind both (`docs/experiments/2026-10-t3-hand-drawn.md`).
-- **T4** renders keep fixed parts with fingerprints; only changed parts re-render, byte-identical to a full render.
-- **T5** `givemotion analyze` (cuts, transitions, camera, pacing, palette, beat sync, sheets, `--compare`).
-- **T6** `gm.connect`, `gm.rect`, `data-safe-zone` / `unsafe-zone`, `gm.log`, `hideBefore`, `snapshot --grid`, `captions` command.
-- **T7** speed study (`docs/experiments/2026-10-t7-speed.md`): time is mostly software compositing; fixed an encoder stall
-  and a determinism bug (Chrome partial raster).
-- **N2** labels that stay with their shapes: `data-anchor="#server bottom 12"` (HTML and SVG text, follows timeline/travel/
-  camera, chains), `data-sketch-mark-padding`, `gm.path.travel(el, gm.connect(...))` rides a live arrow. Not yet tried by
-  a fresh agent round: the next hand-drawn round should check that makers use it and that moving a part is one edit.
-- **N1** round 8, all 9 briefs x 2 runs, 2 judges each: 7.1 average, no video under 6 (`docs/experiments/2026-10-r8.md`).
-  ~20 fixes from the friction logs and judge notes: code-window marks, `zoom-through`, `gm.burst` layering in camera
-  worlds, a frame-start tween glitch, `fromTo` + keyframes, pop-in `fit`, many `check` false positives (SVG text,
-  occluded lines, fades/scrims), new `camera-late`, `ghost-overlap`, `data-pulse`, beat `data-cuts`, shot `overview`.
-- Also: tests no longer hang, camera shots at elements that appear later frame correctly, `empty-frame` and
-  `text-over-line` checks, script error lines map to the file you wrote.
-
----
 
 ## After round 10
 - The r10 agent branches (maker-friction fixes, cheaper motion blur, a determinism fix, check fixes) were merged on
@@ -235,48 +176,10 @@ From the other tools' docs (features only, never their code) and our rounds. Whe
   bug seen in a React video) and the typewriter keeps the untyped text in the layout (no drift, no word jumping).
 - Done 2026-10-30: the default worker count takes the frame size into account (~700 MB a worker at 1080p, ~1.5 GB at 4K).
 
-## Reusable parts and brand kits (decided 2026-10-29, not started)
-A real 90 s product demo (16 scenes, many rounds of edits) showed what agents hand-build when they need reuse. The agent
-wrote its own build script to stitch scene files, put a `{{S}}` placeholder in every id because ids clashed across
-scenes, kept a shared helpers file for camera and highlight functions, and kept scene starts in a separate JSON.
-This is the reason people reach for React components; the answer is to have it in HTML (CLAUDE.md, "Authoring format").
-- **Scoped parts.** Done 2026-10-30, opt-in: `<gm-include scope>` (`scopePart` in `src/server.js`) suffixes the ids a part
-  declares, rewrites the `#id` names in its CSS and script strings, applies its `<style>` with `@scope` and suffixes
-  its `@keyframes`. Tried by two fresh agents (see below); a part's own timeline is `gm.timeline('[data-gm-scope="{{scope}}"]')`.
-- **Parts that bring behaviour.** A part's script runs with its own element and its own clip time, so a part is a
-  component with params, style, timeline and helpers in one file.
-- **Brand kits.** Done 2026-10-30 as a convention, no new engine feature: a folder (tokens in `kit.css`, fonts, scoped parts,
-  `motion.js` helpers) linked into each project with `ln -s` (symlinks are followed and a kit change invalidates the
-  parts); in `data-templates.md`. A `data-kit` option was not added: it would need support in the server, the part
-  fingerprints and `bundle` for what a link already does. Taste stays in the kit, never in engine defaults.
-- **Scene assembly in the page.** Done 2026-10-30: a scene file included in a `data-sequence` is the sequence's child
-  (`unwrapSceneIncludes` in the runtime). Scene starts from word times: `<html data-words>` and `data-cuts="0 @word …"` (done 2026-10-30).
-- **Highlight primitive.** Done 2026-10-30: `data-anchor="#x fit 6"` (the element takes the target's box every frame) and
-  `blocks/highlight.html` (wash, ring, underline, glow). Not tried by a fresh agent; the look to use is the brand's (kit).
-- Fifth agent test (2026-10-30, data explainer): fixed from it: numeric chart labels ('2020') were read as indices,
-  `gm.chart.line` `series` (several lines on one scale, labels once, end names kept apart), `snapshot --at`. Its
-  "opacity tween on a data-point callout does nothing" did not reproduce (likely the label bug: the callout was unplaced).
-- Fourth agent test (2026-10-30, vertical short): fixed from it: `word-repeated` (a bare @word said twice silently took
-  the first), camera fit takes the longest rest (an exit at the end of a hold moved the framing), cursor show="auto"
-  leaves during waits of 3 s+, `enter="none"` on device blocks (phone, browser-window, code-window) and data-enter="none",
-  captions `fit="true"` (one line, shrunk when too wide).
-- Third agent test (2026-10-30, UI product demo with voice-timed captions): fixed from it: cursor `times` take words,
-  block styles sit in a cascade layer (the page's CSS always restyles a block), captions read the page transcript and
-  take `color`/`shadow`, the CLI warns about options a command does not read (`snapshot --at`), a morph into a scene that
-  paints the frame no longer fades the old scene piece by piece (an app showed through a toast), low-contrast judges
-  text on its own pill against the pill and waits until moving text rests, and `camera-zoom-high` warns when a fit zooms
-  past 4x. Its "fit frames a later element at its from() state" did not reproduce.
-- Second agent test (2026-10-30, one Opus agent, three voice-timed videos from transcripts): word times, the
-  highlight block, the kit and scene files all used; a stretched transcript moved every cut with no code change. Fixed
-  from it: @word inside a scene was added to the scene's start (now always video time, also in data-enter/data-exit),
-  a scene file calling gm.timing() stayed wrapped (provisional build now reports nothing and plain wrappers are marked
-  by the server), and a rounded built-in font (Nunito). Its short-hold report on a word pop did not reproduce.
-- First agent test of these (2026-10-30, one Opus agent, a two-video series): the kit, scene files, scoped parts and
-  `fit` all worked from the docs (398 lines for the kit and two videos, each rendered in ~3.7 s). It found and we fixed:
-  a CSS-hidden `fromTo` shown early when the sequence has a morph pair, a false `empty-start` (a shape with no text),
-  the morph's straight flight (now an arc in natural motion), `timeline-no-target` not naming the selector of a list,
-  and the include-path rule (relative to the containing file) missing from the docs. Not tried: three videos, word-time
-  scene starts, the stock `highlight` block (the agent built its own on `fit`), a second agent for variance.
+## Reusable parts and brand kits: the open test (built 2026-10-30)
+Scoped parts (`<gm-include scope>`), brand kits (a linked folder, in `data-templates.md`), scene files in a
+`data-sequence`, word-time scene starts and the highlight primitive (`data-anchor`, `blocks/highlight.html`) are built and
+were tried by five fresh agents (git history of this file has their findings).
 - Test: fresh Opus agents get a three-video series brief with one brand; measure how much they reuse and whether
   they still write build scripts. Files: `src/server.js` (includes), `src/runtime/runtime.js`, skill pack.
 

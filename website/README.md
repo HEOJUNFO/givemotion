@@ -27,9 +27,6 @@ npm run build     # static site in dist/, deploy it to any static host
 Each video is a WebP poster (4-60 KB, lazy-loaded) with a play button. The MP4 is requested only when someone presses
 play, so the first load is about 210 KB with no video bytes.
 
-**Round 7 and 8 videos:** copy the MP4s into `public/videos/round-7/` and `public/videos/round-8/`, named like the
-links in `docs/experiments/videos/` (`N-givemotion.mp4`, `N2-givemotion.mp4`, one file per set and tool), run `npm run media` for posters,
-and rebuild. Each score in the round tables then links to its video. Files that are missing are skipped.
 
 ## Rules for the content
 

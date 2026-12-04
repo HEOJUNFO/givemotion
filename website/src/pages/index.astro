@@ -1,6 +1,4 @@
 ---
-import { existsSync } from 'node:fs';
-import { join } from 'node:path';
 import '../styles/site.css';
 import Video from '../components/Video.astro';
 import VideoScript from '../components/VideoScript.astro';
@@ -27,12 +25,6 @@ const meta = (s: Showcase) =>
   `Tested ${fmt(s.date)}${s.dateNote ? ` (${s.dateNote})` : ''} · givemotion ${s.givemotion.label}${s.givemotion.note ? ` (${s.givemotion.note})` : ''}${s.others ? ` · ${s.others}` : ''} · ${s.models}.`;
 const scoreLine = (s: Showcase) =>
   s.scores ? `Judges' mean (1–10): ${s.scores.map((x) => `${x.name} ${x.score?.toFixed(1)}`).join(', ')}.` : '';
-
-// Round 7/8 videos are linked only if their files are in public/videos (see scripts/build-media.mjs).
-const roundVideo = (n: number, set: string, tool: string) => {
-  const rel = `/videos/round-${n}/${set}-${tool}.mp4`;
-  return existsSync(join(process.cwd(), 'public', rel)) ? rel : null;
-};
 
 // Dot plot, in plain HTML: points placed by percentage on a 5.5–8.0 axis.
 const lo = 5.5, hi = 8.0;
@@ -379,10 +371,7 @@ const jsonLd = {
               <tbody>
                 {r.sets.map((s) => {
                   const best = Math.max(s.gm, s.rem, s.hf);
-                  const cell = (tool: string, v: number) => {
-                    const vid = roundVideo(r.n, s.set, tool);
-                    return <td class={`num${v === best ? ' best' : ''}`}>{vid ? <a href={vid}>{v.toFixed(2)}</a> : v.toFixed(2)}</td>;
-                  };
+                  const cell = (tool: string, v: number) => <td class={`num${v === best ? ' best' : ''}`}>{v.toFixed(2)}</td>;
                   return (
                     <tr>
                       <th scope="row">{s.set}</th>

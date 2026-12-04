@@ -280,7 +280,7 @@ affected.
 
 ## Round 7 (briefs K, L, M, two makers per tool each)
 
-Videos of every set: [videos/round-7/](videos/round-7/).
+Per-set scores: the table below (the makers' renders were not kept).
 
 What changed before this round:
 - Engine: motion blur off by default; `review` reads the brief (`brief.md` next to the page, or `--brief`) and adds
@@ -320,7 +320,7 @@ critic prompt now names undersized type and half-rolled digits.
 
 ## Round 8 (briefs N, O, P, two makers per tool each)
 
-Videos of every set: [videos/round-8/](videos/round-8/).
+Per-set scores: the table below (the makers' renders were not kept).
 
 What changed before this round:
 - Skill: in 9:16, size headlines to the width; every vertical hold is a phone poster (high contrast, nothing cut by

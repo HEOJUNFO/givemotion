@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { join, resolve, dirname, basename, extname, relative, isAbsolute } from 'node:path';
 import { tmpdir } from 'node:os';
 import { ensureChrome, FramePage, CACHE_DIR } from './browser.js';
-import { machineLimits, browserMB, reserve, demand, fairShare, atExit } from './machine.js';
+import { machineLimits, browserMB, reserve, demand, fairShare, atExit, handleSignals } from './machine.js';
 import { startServer, safeJoin } from './server.js';
 import { requireFfmpeg, encoderPlan, openSegmentWriter, finalize, mixAudio, probe, qualitySettings, wantsHardware, encoderIsReproducible } from './ffmpeg.js';
 import { pagePrints } from './parts.js';
@@ -265,6 +265,10 @@ const AUDIO_FORMATS = { '.mp3': 'mp3', '.wav': 'wav', '.m4a': 'm4a', '.aac': 'm4
  */
 export async function render(input, opts = {}) {
   const t0 = Date.now();
+  // A script that imports render() and is stopped with Ctrl+C would exit without cleaning up (its temporary folder can
+  // hold GBs of parts). With no signal handlers of its own, take Node's default (exit with the signal's code) but
+  // through exit(), which runs the cleanup. A process that handles signals itself keeps its own handling.
+  if (!process.listenerCount('SIGINT') && !process.listenerCount('SIGTERM')) handleSignals();
   opts = { ...opts, scale: parseScale(opts.scale) };
   const log = opts.log || ((s) => process.stderr.write(s + '\n'));
   // opts.onProgress({ phase: 'open' | 'frames' | 'encode' | 'done', ... }): frames carries done, total, fps, eta

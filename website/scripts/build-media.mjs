@@ -3,8 +3,6 @@
 // and the round-8 crops (docs/media/r8p-*.jpg) into WebP. GIFs are 5-10x larger than the same clip as MP4,
 // so the site never ships a GIF. Run it after a GIF in docs/media changes: `npm run media`. Needs ffmpeg and cwebp.
 //
-// Round 7/8 test videos: put the MP4s in public/videos/round-7/ and public/videos/round-8/ (named like
-// N-givemotion.mp4, as in docs/experiments/videos/). This script makes a poster for each one it finds.
 
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, statSync } from 'node:fs';
@@ -54,15 +52,4 @@ for (const file of readdirSync(docsMedia).filter((f) => /^r8p-.*\.jpg$/.test(f))
   const small = webp.replace(/\.webp$/, '-1400.webp');
   toWebp(['-i', join(docsMedia, file)], small, 80, 'scale=1400:-2');
   console.log(`${file} -> ${kb(webp)} KB, 1400w ${kb(small)} KB`);
-}
-
-for (const round of ['round-7', 'round-8']) {
-  const dir = join(site, 'public/videos', round);
-  if (!existsSync(dir)) continue;
-  for (const file of readdirSync(dir).filter((f) => f.endsWith('.mp4'))) {
-    const webp = join(dir, file.replace(/\.mp4$/, '.webp'));
-    if (existsSync(webp)) continue;
-    toWebp(['-ss', '4', '-i', join(dir, file)], webp, 75, 'scale=640:-2');
-    console.log(`${round}/${file}: poster made`);
-  }
 }
