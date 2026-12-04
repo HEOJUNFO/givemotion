@@ -35,7 +35,10 @@ export function briefBeats(text, dur) {
     if (!(b > a) || a < 0 || b > dur + 0.5 || b - a < 0.3) continue;
     // the text: this line and what follows until the next heading or timed heading
     let body = L.replace(/^[#|*\s-]+/, '');
-    for (let k = i + 1; k < lines.length && k < i + 14; k++) { if (/^\s*#/.test(lines[k]) || (range.test(lines[k]) && /^\s*(\||\*\*|beat\b)/i.test(lines[k]))) break; body += ' ' + lines[k].trim(); }
+    // a beat written as a list item ("2. 3-7 s: ...") ends at the next timed item of the same list, not at the next heading
+    const item = /^(\s*)(?:\d+[.)]|[-*+])\s/.exec(L);
+    const nextItem = (s) => { const n = /^(\s*)(?:\d+[.)]|[-*+])\s/.exec(s); return n && n[1].length <= item[1].length && range.test(s); };
+    for (let k = i + 1; k < lines.length && k < i + 14; k++) { if (/^\s*#/.test(lines[k]) || (range.test(lines[k]) && /^\s*(\||\*\*|beat\b)/i.test(lines[k])) || (item && nextItem(lines[k]))) break; body += ' ' + lines[k].trim(); }
     found.push({ from: a, to: Math.min(b, dur), head, body: body.replace(/\s+/g, ' ').trim() });
   }
   // beats: the timed headings (or every range when there are none); ranges inside a beat's text become its moments

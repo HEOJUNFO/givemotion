@@ -478,4 +478,10 @@ Hold the lock-up.`;
   assert.deepEqual(b[0].moments, [2.5]);
   assert.deepEqual(b[1].moments, [6]);
   assert.match(b[2].text, /lock-up/);
+  // beats as a numbered list: each beat's text stops at the next timed item, it does not carry the later beats
+  const list = briefBeats(`Storyboard:\n1. 0-3 s: the grid fades in.\n2. 3-7 s: the plane draws,\n   stroke by stroke.\n3. 7-12 s: the stamp lands.\n\n## Common spec`, 12);
+  assert.deepEqual(list.map((x) => [x.from, x.to]), [[0, 3], [3, 7], [7, 12]]);
+  assert.doesNotMatch(list[0].text, /plane|stamp/);
+  assert.match(list[1].text, /stroke by stroke/);
+  assert.doesNotMatch(list[1].text, /stamp/);
 });
