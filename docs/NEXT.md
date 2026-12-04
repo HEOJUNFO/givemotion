@@ -76,7 +76,7 @@ Eight reviewers each took one area of the code and reproduced what they reported
 - `render()` used as a library and stopped with Ctrl+C removes its temporary folder (signal handlers are installed when
   the process has none).
 - Rounds 7-8: the makers' renders were never kept, so the 36 dead video links and their pages are gone (scores stay in
-  the reports); the unsourced "9-brief givemotion vs Remotion (October 2026)" claim is removed from the README.
+  the reports); the README's unsourced October 2026 nine-brief comparison claim is removed.
 - Removed dead code and the last React/JSX mentions in shipped docs; documented `--lossless`, `--no-reuse`, `--gl`,
   `--timeout`, `--verbose`; `styles.md` has a row in SKILL.md's table.
 
