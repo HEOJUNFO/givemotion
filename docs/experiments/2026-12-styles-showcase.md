@@ -125,5 +125,7 @@ Sorted by where the fix belongs (CLAUDE.md, "How to handle feedback"):
 
 - Briefs, prompt and harness: `bench/styles/` (`README.md` explains it).
 - Per-run records and friction logs: `docs/experiments/data/2026-12-styles/`.
-- The grid GIF: `docs/media/styles-showcase.gif`. Web clips and posters: `website/public/videos/styles/`.
+- The grid GIF: `docs/media/styles-showcase.gif`; one small GIF per style for the README: `docs/media/styles/`.
+- Web files per style in `website/public/videos/styles/`: a 640x360 preview the site autoplays, the full 1920x1080
+  video it opens in a modal on click (`<style>-1080.mp4`), and a poster.
 - The run folders (code, session logs, frames) stay local in `bench/styles/runs/` (not committed).

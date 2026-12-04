@@ -4,12 +4,12 @@ import { join } from 'node:path';
 import '../styles/site.css';
 import Video from '../components/Video.astro';
 import VideoScript from '../components/VideoScript.astro';
+import StyleGallery from '../components/StyleGallery.astro';
 import {
   REPO, SITE, blob, LATEST_VERSION, LATEST_RELEASE_DATE,
   showcases, trend, allSets, rounds, roundsMeta, r8Crops, type Showcase,
 } from '../data/tests';
 import { faq } from '../data/faq';
-import styles from '../data/styles.json';
 
 const built = new Date().toISOString().slice(0, 10);
 const title = 'givemotion: an open-source video engine for AI agents';
@@ -22,7 +22,6 @@ const by = (id: string) => showcases.find((s) => s.id === id)!;
 const tools = showcases.filter((s) => s.group === 'tools');
 const lighthouse = showcases.filter((s) => s.id.startsWith('lighthouse'));
 const docsMade = showcases.filter((s) => s.group === 'docs');
-const kTok = (n: number) => `${Math.round(n / 1000)}k`;
 
 /** The line under every figure: when it ran and on which versions. */
 const meta = (s: Showcase) =>
@@ -199,16 +198,9 @@ const jsonLd = {
     </div>
 
     <!-- ============================================================ STYLES -->
-    <div class="wide fig-grid four" id="styles" style="margin-top:44px">
-      {styles.map((s, i) => (
-        <figure id={`style-${s.id}`}>
-          <Video {...s.video} seconds={s.seconds} label={`${s.name}, made with givemotion`} eager={i < 4} />
-          <figcaption><b>{s.name}</b> · {s.minutes} min · {kTok(s.tokens.input + s.tokens.output)} tokens · <a href={blob(s.record)} rel="noopener">prompt</a></figcaption>
-        </figure>
-      ))}
-    </div>
+    <div style="margin-top:44px"><StyleGallery /></div>
     <p class="col table-note" style="margin-top:14px">
-      <b>One engine, twelve styles.</b> Each 12-second video was made by a fresh agent from a short brief and only the
+      <b>One engine, twelve styles.</b> Click a video to watch it at 1920x1080. Each 12-second video was made by a fresh agent from a short brief and only the
       docs: Gemini 4 Neon at effort medium in the Antigravity CLI, one session per style. Not judged: showcases, one
       run each. Tokens are the CLI's own count (input not read from cache, plus output); each “prompt” link opens the
       run's record: the full prompt and brief, every token count (thinking and cache reads too), tool calls and times.

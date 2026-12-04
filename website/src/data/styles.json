@@ -36,10 +36,12 @@
     "seconds": 12,
     "video": {
       "src": "/videos/styles/paper-cut.mp4",
+      "full": "/videos/styles/paper-cut-1080.mp4",
       "poster": "/videos/styles/paper-cut.webp",
-      "width": 960,
-      "height": 540
+      "width": 1920,
+      "height": 1080
     },
+    "gif": "docs/media/styles/paper-cut.gif",
     "record": "docs/experiments/data/2026-12-styles/paper-cut.json"
   },
   {
@@ -79,10 +81,12 @@
     "seconds": 12,
     "video": {
       "src": "/videos/styles/synthwave.mp4",
+      "full": "/videos/styles/synthwave-1080.mp4",
       "poster": "/videos/styles/synthwave.webp",
-      "width": 960,
-      "height": 540
+      "width": 1920,
+      "height": 1080
     },
+    "gif": "docs/media/styles/synthwave.gif",
     "record": "docs/experiments/data/2026-12-styles/synthwave.json"
   },
   {
@@ -122,10 +126,12 @@
     "seconds": 12,
     "video": {
       "src": "/videos/styles/isometric.mp4",
+      "full": "/videos/styles/isometric-1080.mp4",
       "poster": "/videos/styles/isometric.webp",
-      "width": 960,
-      "height": 540
+      "width": 1920,
+      "height": 1080
     },
+    "gif": "docs/media/styles/isometric.gif",
     "record": "docs/experiments/data/2026-12-styles/isometric.json"
   },
   {
@@ -165,10 +171,12 @@
     "seconds": 12,
     "video": {
       "src": "/videos/styles/explainer-3d.mp4",
+      "full": "/videos/styles/explainer-3d-1080.mp4",
       "poster": "/videos/styles/explainer-3d.webp",
-      "width": 960,
-      "height": 540
+      "width": 1920,
+      "height": 1080
     },
+    "gif": "docs/media/styles/explainer-3d.gif",
     "record": "docs/experiments/data/2026-12-styles/explainer-3d.json"
   },
   {
@@ -208,10 +216,12 @@
     "seconds": 12,
     "video": {
       "src": "/videos/styles/data-3d.mp4",
+      "full": "/videos/styles/data-3d-1080.mp4",
       "poster": "/videos/styles/data-3d.webp",
-      "width": 960,
-      "height": 540
+      "width": 1920,
+      "height": 1080
     },
+    "gif": "docs/media/styles/data-3d.gif",
     "record": "docs/experiments/data/2026-12-styles/data-3d.json"
   },
   {
@@ -251,10 +261,12 @@
     "seconds": 12,
     "video": {
       "src": "/videos/styles/glow-atom.mp4",
+      "full": "/videos/styles/glow-atom-1080.mp4",
       "poster": "/videos/styles/glow-atom.webp",
-      "width": 960,
-      "height": 540
+      "width": 1920,
+      "height": 1080
     },
+    "gif": "docs/media/styles/glow-atom.gif",
     "record": "docs/experiments/data/2026-12-styles/glow-atom.json"
   },
   {
@@ -294,10 +306,12 @@
     "seconds": 12,
     "video": {
       "src": "/videos/styles/cartoon-explainer.mp4",
+      "full": "/videos/styles/cartoon-explainer-1080.mp4",
       "poster": "/videos/styles/cartoon-explainer.webp",
-      "width": 960,
-      "height": 540
+      "width": 1920,
+      "height": 1080
     },
+    "gif": "docs/media/styles/cartoon-explainer.gif",
     "record": "docs/experiments/data/2026-12-styles/cartoon-explainer.json"
   },
   {
@@ -337,10 +351,12 @@
     "seconds": 12,
     "video": {
       "src": "/videos/styles/math-diagram.mp4",
+      "full": "/videos/styles/math-diagram-1080.mp4",
       "poster": "/videos/styles/math-diagram.webp",
-      "width": 960,
-      "height": 540
+      "width": 1920,
+      "height": 1080
     },
+    "gif": "docs/media/styles/math-diagram.gif",
     "record": "docs/experiments/data/2026-12-styles/math-diagram.json"
   },
   {
@@ -380,10 +396,12 @@
     "seconds": 12,
     "video": {
       "src": "/videos/styles/domino-reveal.mp4",
+      "full": "/videos/styles/domino-reveal-1080.mp4",
       "poster": "/videos/styles/domino-reveal.webp",
-      "width": 960,
-      "height": 540
+      "width": 1920,
+      "height": 1080
     },
+    "gif": "docs/media/styles/domino-reveal.gif",
     "record": "docs/experiments/data/2026-12-styles/domino-reveal.json"
   },
   {
@@ -423,10 +441,12 @@
     "seconds": 12,
     "video": {
       "src": "/videos/styles/blueprint.mp4",
+      "full": "/videos/styles/blueprint-1080.mp4",
       "poster": "/videos/styles/blueprint.webp",
-      "width": 960,
-      "height": 540
+      "width": 1920,
+      "height": 1080
     },
+    "gif": "docs/media/styles/blueprint.gif",
     "record": "docs/experiments/data/2026-12-styles/blueprint.json"
   },
   {
@@ -466,10 +486,12 @@
     "seconds": 12,
     "video": {
       "src": "/videos/styles/bauhaus.mp4",
+      "full": "/videos/styles/bauhaus-1080.mp4",
       "poster": "/videos/styles/bauhaus.webp",
-      "width": 960,
-      "height": 540
+      "width": 1920,
+      "height": 1080
     },
+    "gif": "docs/media/styles/bauhaus.gif",
     "record": "docs/experiments/data/2026-12-styles/bauhaus.json"
   },
   {
@@ -509,10 +531,12 @@
     "seconds": 12,
     "video": {
       "src": "/videos/styles/pixel-art.mp4",
+      "full": "/videos/styles/pixel-art-1080.mp4",
       "poster": "/videos/styles/pixel-art.webp",
-      "width": 960,
-      "height": 540
+      "width": 1920,
+      "height": 1080
     },
+    "gif": "docs/media/styles/pixel-art.gif",
     "record": "docs/experiments/data/2026-12-styles/pixel-art.json"
   }
 ]
