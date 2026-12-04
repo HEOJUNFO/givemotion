@@ -21,7 +21,7 @@ const ff = (args) => execFileSync('ffmpeg', ['-hide_banner', '-loglevel', 'error
 
 // Where to take the poster from (seconds), so it shows the video, not a blank first frame.
 const posterAt = {
-  'tools-showcase': 6, 'kinetic-showcase': 6, 'models-showcase': 7, 'efforts-showcase': 6, 'random-briefs': 5,
+  'styles-showcase': 11, 'tools-showcase': 6, 'kinetic-showcase': 6, 'models-showcase': 7, 'efforts-showcase': 6, 'random-briefs': 5,
   'data-story': 4.5, 'code-explainer': 4, 'vertical-short': 3.5,
   'lighthouse-opus': 12, 'lighthouse-sonnet': 12, 'lighthouse-haiku': 12, 'lighthouse-gemini': 12,
 };

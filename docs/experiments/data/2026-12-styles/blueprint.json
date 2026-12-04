@@ -1,0 +1,63 @@
+{
+  "style": "blueprint",
+  "round": "styles1",
+  "date": "2026-12-04",
+  "engine": {
+    "version": "0.1.7",
+    "commit": "43c9290"
+  },
+  "maker": {
+    "cli": "agy (Antigravity CLI)",
+    "cliVersion": "1.5.24",
+    "model": "gemini-4-neon-medium",
+    "effort": "medium"
+  },
+  "machine": "Apple M4 Pro, 12 cores, macOS 26.5.2",
+  "prompt": "You are making a short video with givemotion, an engine that turns HTML + CSS (+ JS) into MP4.\nYou have never used it before. Work the way a normal user would.\n\nYour folder: bench/styles/runs/styles1/blueprint\n- `brief.md`: what to make. Read it first and follow it (size, length, style, copy, storyboard).\n- `SKILL.md`: the docs. Read SKILL.md, and the reference files it points you to, before writing code.\n- `blocks/`: ready-made blocks you may use (each file's header explains it).\n- `./gm`: the givemotion command. Where the docs say `npx givemotion ...`, run `./gm ...` instead\n  (for example `./gm check video.html`, `./gm snapshot video.html -o snap`, `./gm render video.html -o out/video.mp4`).\n\nRules\n- Work only inside your folder. Do not read anything outside it (no engine source, no other projects on the disk).\n  Do not use the network.\n- Write the composition as `video.html` in your folder (plus any CSS/JS files you want next to it).\n- Use the loop from the docs: write, `check`, `snapshot`, open the contact sheet image and look at it, fix, repeat.\n  Look at your frames before you call it done.\n- Aim for real motion design in the brief's style, not slides.\n- Budget: about 25 minutes. Then render the final video to `out/video.mp4`.\n\nFriction log: keep `FRICTION.md` (template in your folder). Add an entry each time something is hard, confusing,\nmissing or broken, tagged `engine` (the engine lacks or botches a tool), `docs` (unclear or missing docs) or `agent`\n(your own mistake). Fill in its summary at the end.\n\nWhen you are done, reply with: the path of the video, its length, how many check/snapshot rounds you did, and the\nthree biggest problems from your friction log.\n",
+  "brief": "# Style: Blueprint\n\n**\"Paper plane, Mk. I\"**: an engineering blueprint that draws itself.\n\nLook: blueprint blue background with a fine white grid, white technical line work, dimension lines with arrows and\nmeasurements, small handwritten-style notes (Caveat), a title block in the corner (JetBrains Mono). Lines draw on\nlike a pen plotter.\n\nStoryboard:\n1. 0-3 s: the grid fades in; the title block draws in the bottom right with `PROJECT: PAPER PLANE  REV A`.\n2. 3-7 s: the top view of a paper plane draws stroke by stroke, then fold lines appear as dashed lines; dimension\n   lines with measurements (e.g. `210 mm`, `297 mm`) extend out.\n3. 7-10 s: a side view draws next to it; a curved dashed arrow shows the flight path, and a small plane outline\n   flies along it.\n4. 10-12 s: a stamp `APPROVED` lands with a small bounce; title `Paper plane, Mk. I` in the title block, held.\n\n## Common spec (every style)\n\n- 1920x1080, 30 fps, exactly 12 seconds. Silent (no audio).\n- Everything is drawn by you in HTML/CSS/SVG/canvas/JS. No images, clip art or downloaded assets; no network.\n- Fonts: givemotion's built-in fonts (Inter, JetBrains Mono, Playfair Display, Space Grotesk, Bebas Neue, Nunito, Caveat).\n- The style is the point: someone who sees one frame should name the style at once, and the motion should feel\n  native to it (how paper moves is not how neon moves). It must look like motion design, not slides.\n- The last 2 seconds hold a clean, readable end frame (it is also the poster image).\n",
+  "started": "2026-12-04T17:01:56.092Z",
+  "finished": "2026-12-04T17:13:11.968Z",
+  "minutes": 11.3,
+  "agentSeconds": 672.788355,
+  "status": "SUCCESS",
+  "turns": 1,
+  "tokens": {
+    "input": 128458,
+    "output": 51094,
+    "thinking": 15490,
+    "cacheRead": 1647293,
+    "total": 179552,
+    "perStepSum": {
+      "input": 128458,
+      "output": 51094,
+      "thinking": 15490,
+      "cacheRead": 1647293
+    }
+  },
+  "toolCalls": 41,
+  "tools": {
+    "read_file": 18,
+    "run_command": 13,
+    "update_steps": 5,
+    "write_file": 4,
+    "edit_file": 1
+  },
+  "gmCommands": {
+    "check": 3,
+    "snapshot": 4,
+    "review": 0,
+    "still": 1,
+    "render": 1
+  },
+  "codeLines": 713,
+  "video": {
+    "seconds": 12,
+    "width": 1920,
+    "height": 1080,
+    "fps": "30/1",
+    "bytes": 5114640
+  },
+  "conversationId": "0697c35a-95c0-4ccf-89a7-c9f9b91478b4",
+  "renderSeconds": 13.3,
+  "renderNote": "node src/cli.js render, default settings, cold (parts cache cleared), one at a time, Apple M4 Pro, 12 cores, macOS 26.5.2"
+}

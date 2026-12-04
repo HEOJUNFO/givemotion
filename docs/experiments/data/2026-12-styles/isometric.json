@@ -1,0 +1,63 @@
+{
+  "style": "isometric",
+  "round": "styles1",
+  "date": "2026-12-04",
+  "engine": {
+    "version": "0.1.7",
+    "commit": "43c9290"
+  },
+  "maker": {
+    "cli": "agy (Antigravity CLI)",
+    "cliVersion": "1.5.24",
+    "model": "gemini-4-neon-medium",
+    "effort": "medium"
+  },
+  "machine": "Apple M4 Pro, 12 cores, macOS 26.5.2",
+  "prompt": "You are making a short video with givemotion, an engine that turns HTML + CSS (+ JS) into MP4.\nYou have never used it before. Work the way a normal user would.\n\nYour folder: bench/styles/runs/styles1/isometric\n- `brief.md`: what to make. Read it first and follow it (size, length, style, copy, storyboard).\n- `SKILL.md`: the docs. Read SKILL.md, and the reference files it points you to, before writing code.\n- `blocks/`: ready-made blocks you may use (each file's header explains it).\n- `./gm`: the givemotion command. Where the docs say `npx givemotion ...`, run `./gm ...` instead\n  (for example `./gm check video.html`, `./gm snapshot video.html -o snap`, `./gm render video.html -o out/video.mp4`).\n\nRules\n- Work only inside your folder. Do not read anything outside it (no engine source, no other projects on the disk).\n  Do not use the network.\n- Write the composition as `video.html` in your folder (plus any CSS/JS files you want next to it).\n- Use the loop from the docs: write, `check`, `snapshot`, open the contact sheet image and look at it, fix, repeat.\n  Look at your frames before you call it done.\n- Aim for real motion design in the brief's style, not slides.\n- Budget: about 25 minutes. Then render the final video to `out/video.mp4`.\n\nFriction log: keep `FRICTION.md` (template in your folder). Add an entry each time something is hard, confusing,\nmissing or broken, tagged `engine` (the engine lacks or botches a tool), `docs` (unclear or missing docs) or `agent`\n(your own mistake). Fill in its summary at the end.\n\nWhen you are done, reply with: the path of the video, its length, how many check/snapshot rounds you did, and the\nthree biggest problems from your friction log.\n",
+  "brief": "# Style: Isometric\n\n**\"How a parcel travels\"**: an isometric miniature world.\n\nLook: true isometric projection (30° axes, no vanishing point), crisp flat-shaded blocks (top light, left mid,\nright dark), a limited friendly palette, small details (windows, trees, road markings). A tiny world on a floating\ntile.\n\nStoryboard:\n1. 0-3 s: the floating tile builds itself: ground tiles drop in, then a small warehouse, a road, a house.\n2. 3-7 s: a parcel slides out of the warehouse on a conveyor, is loaded into a small van; the van drives along the\n   road (turning corners correctly in isometric).\n3. 7-10 s: the van reaches the house; the parcel hops to the door; a check mark pops above it.\n4. 10-12 s: the camera pulls back slightly; title `How a parcel travels` (Nunito, bold) appears, held.\n\n## Common spec (every style)\n\n- 1920x1080, 30 fps, exactly 12 seconds. Silent (no audio).\n- Everything is drawn by you in HTML/CSS/SVG/canvas/JS. No images, clip art or downloaded assets; no network.\n- Fonts: givemotion's built-in fonts (Inter, JetBrains Mono, Playfair Display, Space Grotesk, Bebas Neue, Nunito, Caveat).\n- The style is the point: someone who sees one frame should name the style at once, and the motion should feel\n  native to it (how paper moves is not how neon moves). It must look like motion design, not slides.\n- The last 2 seconds hold a clean, readable end frame (it is also the poster image).\n",
+  "started": "2026-12-04T17:14:14.248Z",
+  "finished": "2026-12-04T17:24:47.740Z",
+  "minutes": 10.6,
+  "agentSeconds": 628.446942,
+  "status": "SUCCESS",
+  "turns": 1,
+  "tokens": {
+    "input": 130607,
+    "output": 48616,
+    "thinking": 14951,
+    "cacheRead": 953401,
+    "total": 179223,
+    "perStepSum": {
+      "input": 130607,
+      "output": 48616,
+      "thinking": 14951,
+      "cacheRead": 953401
+    }
+  },
+  "toolCalls": 36,
+  "tools": {
+    "read_file": 19,
+    "run_command": 8,
+    "update_steps": 6,
+    "write_file": 2,
+    "edit_file": 1
+  },
+  "gmCommands": {
+    "check": 1,
+    "snapshot": 1,
+    "review": 2,
+    "still": 0,
+    "render": 1
+  },
+  "codeLines": 1189,
+  "video": {
+    "seconds": 12,
+    "width": 1920,
+    "height": 1080,
+    "fps": "30/1",
+    "bytes": 2726550
+  },
+  "conversationId": "0530db93-6499-4b3c-bbe1-4f06476c8a63",
+  "renderSeconds": 8.2,
+  "renderNote": "node src/cli.js render, default settings, cold (parts cache cleared), one at a time, Apple M4 Pro, 12 cores, macOS 26.5.2"
+}

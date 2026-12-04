@@ -11,6 +11,32 @@ You describe the video in plain words. The agent builds it, looks at its own fra
 
 It is free and open source (MIT): no account, no seats, no fee per video, zero npm dependencies, and you can fork it and make it your own. Created by [Leonardo Grigorio](https://github.com/leonardogrig) as an independent project (formerly called *motionwright*). Full research paper and test videos: **[givemotion.org](https://givemotion.org)**.
 
+<img src="docs/media/styles-showcase.gif" width="100%" alt="Twelve videos made with givemotion playing at once: paper-cut, synthwave, isometric, 3D explainer, 3D data chart, glow atom, cartoon explainer, maths diagram, domino reveal, blueprint, Bauhaus geometric and pixel art">
+
+*One engine, twelve styles. Each 12-second video was made by a fresh agent from a short brief and only this project's docs: Gemini 4 Neon at effort medium in the Antigravity CLI, one session per style. **Tested 4 December 2026** on givemotion 0.1.7 development code (main at `43c9290`; 3D explainer and pixel art on `ab91879`, which adds the WebGL fix). Not judged: showcases, one run each.*
+
+<details>
+<summary>Prompt, model, tokens and time for each style</summary>
+
+| style | made in | tokens in / out | tool calls | prompt, brief and full record |
+|---|---|---|---|---|
+| Paper-cut | 11.4 min | 157k / 49k | 42 | [paper-cut.json](docs/experiments/data/2026-12-styles/paper-cut.json) |
+| Synthwave | 9.8 min | 112k / 35k | 36 | [synthwave.json](docs/experiments/data/2026-12-styles/synthwave.json) |
+| Isometric | 10.6 min | 131k / 49k | 36 | [isometric.json](docs/experiments/data/2026-12-styles/isometric.json) |
+| 3D explainer (three.js) | 45.4 min | 112k / 53k | 30 | [explainer-3d.json](docs/experiments/data/2026-12-styles/explainer-3d.json) |
+| 3D data chart | 13.5 min | 147k / 55k | 46 | [data-3d.json](docs/experiments/data/2026-12-styles/data-3d.json) |
+| Glow atom | 10.9 min | 126k / 46k | 37 | [glow-atom.json](docs/experiments/data/2026-12-styles/glow-atom.json) |
+| Cartoon explainer | 12.3 min | 134k / 60k | 38 | [cartoon-explainer.json](docs/experiments/data/2026-12-styles/cartoon-explainer.json) |
+| Maths diagram | 17.5 min | 157k / 65k | 51 | [math-diagram.json](docs/experiments/data/2026-12-styles/math-diagram.json) |
+| Domino reveal | 13.8 min | 148k / 60k | 43 | [domino-reveal.json](docs/experiments/data/2026-12-styles/domino-reveal.json) |
+| Blueprint | 11.3 min | 128k / 51k | 41 | [blueprint.json](docs/experiments/data/2026-12-styles/blueprint.json) |
+| Bauhaus geometric | 13.7 min | 139k / 58k | 51 | [bauhaus.json](docs/experiments/data/2026-12-styles/bauhaus.json) |
+| Pixel art | 16.9 min | 111k / 62k | 39 | [pixel-art.json](docs/experiments/data/2026-12-styles/pixel-art.json) |
+
+Tokens are the CLI's own counts (input not read from cache / output; thinking and cache reads are in each record). Minutes include the agent's own checks and renders; the 3D explainer's are mostly WebGL running on the CPU. Briefs and harness: [`bench/styles/`](bench/styles). Method, what went wrong and what it changed: [the report](docs/experiments/2026-12-styles-showcase.md).
+
+</details>
+
 If you are looking for a way to **make videos with Claude Code**, an **AI motion graphics tool you can run in your own project**, or a **free, open-source way to make videos with code** (an MIT alternative to Remotion and HyperFrames), this is it.
 
 <p>

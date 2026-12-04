@@ -1,0 +1,63 @@
+{
+  "style": "bauhaus",
+  "round": "styles1",
+  "date": "2026-12-04",
+  "engine": {
+    "version": "0.1.7",
+    "commit": "43c9290"
+  },
+  "maker": {
+    "cli": "agy (Antigravity CLI)",
+    "cliVersion": "1.5.24",
+    "model": "gemini-4-neon-medium",
+    "effort": "medium"
+  },
+  "machine": "Apple M4 Pro, 12 cores, macOS 26.5.2",
+  "prompt": "You are making a short video with givemotion, an engine that turns HTML + CSS (+ JS) into MP4.\nYou have never used it before. Work the way a normal user would.\n\nYour folder: bench/styles/runs/styles1/bauhaus\n- `brief.md`: what to make. Read it first and follow it (size, length, style, copy, storyboard).\n- `SKILL.md`: the docs. Read SKILL.md, and the reference files it points you to, before writing code.\n- `blocks/`: ready-made blocks you may use (each file's header explains it).\n- `./gm`: the givemotion command. Where the docs say `npx givemotion ...`, run `./gm ...` instead\n  (for example `./gm check video.html`, `./gm snapshot video.html -o snap`, `./gm render video.html -o out/video.mp4`).\n\nRules\n- Work only inside your folder. Do not read anything outside it (no engine source, no other projects on the disk).\n  Do not use the network.\n- Write the composition as `video.html` in your folder (plus any CSS/JS files you want next to it).\n- Use the loop from the docs: write, `check`, `snapshot`, open the contact sheet image and look at it, fix, repeat.\n  Look at your frames before you call it done.\n- Aim for real motion design in the brief's style, not slides.\n- Budget: about 25 minutes. Then render the final video to `out/video.mp4`.\n\nFriction log: keep `FRICTION.md` (template in your folder). Add an entry each time something is hard, confusing,\nmissing or broken, tagged `engine` (the engine lacks or botches a tool), `docs` (unclear or missing docs) or `agent`\n(your own mistake). Fill in its summary at the end.\n\nWhen you are done, reply with: the path of the video, its length, how many check/snapshot rounds you did, and the\nthree biggest problems from your friction log.\n",
+  "brief": "# Style: Bauhaus geometric\n\n**\"Form follows function\"**: a Bauhaus / Swiss-poster kinetic composition.\n\nLook: off-white paper background, primary red, yellow, blue and black; circles, half circles, squares, triangles and\nthick bars; a strict grid; bold sans typography. Shapes move with confident, snappy easing and rhythm, pivot around\nedges, roll and stack.\n\nStoryboard:\n1. 0-3 s: a black bar slices across the frame; a red circle rolls in along it and stops on the grid.\n2. 3-7 s: shapes enter on a beat: a yellow triangle pivots up, blue squares stack, half circles rotate into place,\n   building a balanced poster composition.\n3. 7-10 s: the composition rearranges itself into a new layout in one coordinated move (shapes swap positions).\n4. 10-12 s: text `FORM FOLLOWS FUNCTION` (Space Grotesk, bold, uppercase) sets in along the grid, held.\n\n## Common spec (every style)\n\n- 1920x1080, 30 fps, exactly 12 seconds. Silent (no audio).\n- Everything is drawn by you in HTML/CSS/SVG/canvas/JS. No images, clip art or downloaded assets; no network.\n- Fonts: givemotion's built-in fonts (Inter, JetBrains Mono, Playfair Display, Space Grotesk, Bebas Neue, Nunito, Caveat).\n- The style is the point: someone who sees one frame should name the style at once, and the motion should feel\n  native to it (how paper moves is not how neon moves). It must look like motion design, not slides.\n- The last 2 seconds hold a clean, readable end frame (it is also the poster image).\n",
+  "started": "2026-12-04T17:01:54.088Z",
+  "finished": "2026-12-04T17:15:33.719Z",
+  "minutes": 13.7,
+  "agentSeconds": 814.958713,
+  "status": "SUCCESS",
+  "turns": 1,
+  "tokens": {
+    "input": 139047,
+    "output": 57834,
+    "thinking": 25485,
+    "cacheRead": 1779402,
+    "total": 196881,
+    "perStepSum": {
+      "input": 139047,
+      "output": 57834,
+      "thinking": 25485,
+      "cacheRead": 1779402
+    }
+  },
+  "toolCalls": 51,
+  "tools": {
+    "read_file": 27,
+    "run_command": 14,
+    "update_steps": 5,
+    "write_file": 4,
+    "edit_file": 1
+  },
+  "gmCommands": {
+    "check": 4,
+    "snapshot": 2,
+    "review": 2,
+    "still": 0,
+    "render": 1
+  },
+  "codeLines": 424,
+  "video": {
+    "seconds": 12,
+    "width": 1920,
+    "height": 1080,
+    "fps": "30/1",
+    "bytes": 1963718
+  },
+  "conversationId": "a527103d-8a5c-4a09-a23d-d3c82345200c",
+  "renderSeconds": 6.4,
+  "renderNote": "node src/cli.js render, default settings, cold (parts cache cleared), one at a time, Apple M4 Pro, 12 cores, macOS 26.5.2"
+}

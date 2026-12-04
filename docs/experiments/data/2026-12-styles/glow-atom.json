@@ -1,0 +1,63 @@
+{
+  "style": "glow-atom",
+  "round": "styles1",
+  "date": "2026-12-04",
+  "engine": {
+    "version": "0.1.7",
+    "commit": "43c9290"
+  },
+  "maker": {
+    "cli": "agy (Antigravity CLI)",
+    "cliVersion": "1.5.24",
+    "model": "gemini-4-neon-medium",
+    "effort": "medium"
+  },
+  "machine": "Apple M4 Pro, 12 cores, macOS 26.5.2",
+  "prompt": "You are making a short video with givemotion, an engine that turns HTML + CSS (+ JS) into MP4.\nYou have never used it before. Work the way a normal user would.\n\nYour folder: bench/styles/runs/styles1/glow-atom\n- `brief.md`: what to make. Read it first and follow it (size, length, style, copy, storyboard).\n- `SKILL.md`: the docs. Read SKILL.md, and the reference files it points you to, before writing code.\n- `blocks/`: ready-made blocks you may use (each file's header explains it).\n- `vendor/three.module.js`: three.js r187 (MIT), if you want real 3D (import it as an ES module from this local\n  file). CSS 3D transforms also work. Your choice.\n- `./gm`: the givemotion command. Where the docs say `npx givemotion ...`, run `./gm ...` instead\n  (for example `./gm check video.html`, `./gm snapshot video.html -o snap`, `./gm render video.html -o out/video.mp4`).\n\nRules\n- Work only inside your folder. Do not read anything outside it (no engine source, no other projects on the disk).\n  Do not use the network.\n- Write the composition as `video.html` in your folder (plus any CSS/JS files you want next to it).\n- Use the loop from the docs: write, `check`, `snapshot`, open the contact sheet image and look at it, fix, repeat.\n  Look at your frames before you call it done.\n- Aim for real motion design in the brief's style, not slides.\n- Budget: about 25 minutes. Then render the final video to `out/video.mp4`.\n\nFriction log: keep `FRICTION.md` (template in your folder). Add an entry each time something is hard, confusing,\nmissing or broken, tagged `engine` (the engine lacks or botches a tool), `docs` (unclear or missing docs) or `agent`\n(your own mistake). Fill in its summary at the end.\n\nWhen you are done, reply with: the path of the video, its length, how many check/snapshot rounds you did, and the\nthree biggest problems from your friction log.\n",
+  "brief": "# Style: Glow atom\n\n**\"The atom\"**: a glowing neon atom on deep black.\n\nLook: a dark near-black background; a nucleus of clustered glowing protons and neutrons; electrons as bright points\nwith motion trails on elliptical orbits tilted in 3D (orbits pass in front of and behind the nucleus); bloom, soft\nlight, a few faint particles in the background. Cool electric blues and cyans with one warm accent.\n\nStoryboard:\n1. 0-3 s: a single point of light flares in the dark and blooms into the nucleus.\n2. 3-6 s: three orbit rings draw themselves at different 3D tilts; electrons start travelling on them leaving trails.\n3. 6-9 s: the camera slowly orbits the atom so the rings change angle; the nucleus pulses with each turn.\n4. 9-12 s: title `THE ATOM` (Space Grotesk, wide letter spacing) appears beneath with a soft glow, held while the\n   electrons keep circling.\n\n## Common spec (every style)\n\n- 1920x1080, 30 fps, exactly 12 seconds. Silent (no audio).\n- Everything is drawn by you in HTML/CSS/SVG/canvas/JS. No images, clip art or downloaded assets; no network.\n- Fonts: givemotion's built-in fonts (Inter, JetBrains Mono, Playfair Display, Space Grotesk, Bebas Neue, Nunito, Caveat).\n- The style is the point: someone who sees one frame should name the style at once, and the motion should feel\n  native to it (how paper moves is not how neon moves). It must look like motion design, not slides.\n- The last 2 seconds hold a clean, readable end frame (it is also the poster image).\n",
+  "started": "2026-12-04T17:13:12.026Z",
+  "finished": "2026-12-04T17:24:04.196Z",
+  "minutes": 10.9,
+  "agentSeconds": 647.424653,
+  "status": "SUCCESS",
+  "turns": 1,
+  "tokens": {
+    "input": 126063,
+    "output": 46201,
+    "thinking": 11546,
+    "cacheRead": 1147619,
+    "total": 172264,
+    "perStepSum": {
+      "input": 126063,
+      "output": 46201,
+      "thinking": 11546,
+      "cacheRead": 1147619
+    }
+  },
+  "toolCalls": 37,
+  "tools": {
+    "read_file": 16,
+    "run_command": 12,
+    "update_steps": 5,
+    "write_file": 3,
+    "edit_file": 1
+  },
+  "gmCommands": {
+    "check": 3,
+    "snapshot": 3,
+    "review": 0,
+    "still": 0,
+    "render": 1
+  },
+  "codeLines": 932,
+  "video": {
+    "seconds": 12,
+    "width": 1920,
+    "height": 1080,
+    "fps": "30/1",
+    "bytes": 6533475
+  },
+  "conversationId": "d1f63bc1-fafa-4c89-835f-b101f1fc5f99",
+  "renderSeconds": 9,
+  "renderNote": "node src/cli.js render, default settings, cold (parts cache cleared), one at a time, Apple M4 Pro, 12 cores, macOS 26.5.2"
+}
