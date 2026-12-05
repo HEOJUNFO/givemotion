@@ -9,7 +9,7 @@
 
 You describe the video in plain words. The agent builds it, looks at its own frames, fixes what is off, and renders the file. Then you ask for changes the way you would ask a motion designer, and only what you asked about changes.
 
-It is free and open source (MIT): no account, no seats, no fee per video, zero npm dependencies, and you can fork it and make it your own. Created by [Leonardo Grigorio](https://github.com/leonardogrig) as an independent project (formerly called *motionwright*). Full research paper and test videos: **[givemotion.org](https://givemotion.org)**.
+It is free and open source (MIT): no account, no seats, no fee per video, zero npm dependencies, and you can fork it and make it your own. Created by [Leonardo Grigorio](https://github.com/leonardogrig) as an independent project. Full research paper and test videos: **[givemotion.org](https://givemotion.org)**.
 
 ### One engine, twelve styles
 
