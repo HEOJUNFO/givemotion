@@ -4,7 +4,7 @@
 
 Created by Leonardo Grigorio (https://github.com/leonardogrig) as an independent open-source project. Website: https://givemotion.org.
 
-Install in a project: `npx givemotion init my-video` (starter video + the agent skill pack) or `npx givemotion skill` (skill pack only: `.claude/skills/givemotion/`, `.agents/skills/givemotion/`, and a section in `AGENTS.md`). As a Claude Code plugin: `/plugin marketplace add givemotion/givemotion`, then `/plugin install givemotion@givemotion`. With the skills CLI: `npx skills add givemotion/givemotion`. Then ask the agent for a video.
+Install in a project: `npx givemotion init my-video` (starter video + the agent skill pack) or `npx givemotion skill` (skill pack only: `.claude/skills/givemotion/`, `.agents/skills/givemotion/`, and a section in `AGENTS.md`; `--global` installs it for every project). `npm install givemotion` installs only the engine; the skill (format, motion craft, checks) is a separate step, and videos come out much better with it. Source: https://github.com/givemotion/givemotion. As a Claude Code plugin: `/plugin marketplace add givemotion/givemotion`, then `/plugin install givemotion@givemotion`. With the skills CLI: `npx skills add givemotion/givemotion`. Then ask the agent for a video.
 
 Core loop: plan a shot list → write HTML → `npx givemotion check file.html` → `npx givemotion snapshot file.html` (look at snapshots/sheet.png) → `npx givemotion render file.html -o out/video.mp4`.
 

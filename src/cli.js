@@ -10,8 +10,11 @@ import { handleSignals } from './machine.js';
 const HERE = dirname(fileURLToPath(import.meta.url));
 const PKG_ROOT = resolve(HERE, '..');
 const pkg = JSON.parse(readFileSync(join(PKG_ROOT, 'package.json'), 'utf8'));
+const SITE = 'https://givemotion.org', REPO = 'https://github.com/givemotion/givemotion';
 
 const HELP = `givemotion ${pkg.version} — HTML in, video out. Built for AI agents.
+Tip: the givemotion skill (\`givemotion skill\`) covers the format, motion craft and checks; videos come out much better with it.
+Docs: ${SITE}  ·  Source: ${REPO}
 
 Usage: givemotion <command> [options]
 
@@ -44,7 +47,7 @@ Share
 Build faster
   blocks                        List ready-made blocks (titles, charts, captions…)
   add <block> [--dir blocks]    Copy a block into your project
-  skill [dir]                   Install the AI skill pack (Claude Code, Codex, AGENTS.md)
+  skill [dir] [--global]        Install the AI skill pack (Claude Code, Codex, AGENTS.md)
 
 Setup
   install                       Download the Chrome build used for rendering
@@ -85,8 +88,9 @@ Render options
   --capture <m>          auto | beginframe | screenshot
   --chrome <path>        Use a specific Chrome / chrome-headless-shell
 
-Docs: skills/givemotion/SKILL.md in the package (topic files in skills/givemotion/references/),
-or \`givemotion skill\` to install the pack for your agent.`;
+Docs: skills/givemotion/SKILL.md in the package (${shortPath(join(PKG_ROOT, 'skills', 'givemotion', 'SKILL.md'))}),
+topic files in skills/givemotion/references/. \`givemotion skill\` installs the pack for your agent in this project,
+\`givemotion skill --global\` for every project. Website: ${SITE}  ·  Source and issues: ${REPO}`;
 
 const CMD_HELP = {
   render: 'givemotion render [file.html] -o out.mp4 [options]\n\nSee "Render options" in `givemotion --help`.\n  Guide: references/output.md in the givemotion skill.',
@@ -144,13 +148,13 @@ const CMD_HELP = {
   review: 'givemotion review [file.html] [-o dir] [--brief brief.md] [--json]\n  The video as a viewer sees it, in one folder: overview.png, holds.png (the frames people read), motion strips,\n  beats.png (with brief.md next to the page, or --brief), and the check report. Guide: references/review.md in the skill.',
   dev: 'givemotion dev [file.html] [--port 4400] [--open] [--data f.json] [--props \'{…}\']',
   init: 'givemotion init [dir] [--force]\n  Starter video plus the skill pack (.claude/skills/givemotion, .agents/skills/givemotion, AGENTS.md).',
-  skill: 'givemotion skill [dir]\n  Installs the skill pack (SKILL.md + references/) to .claude/skills/givemotion (Claude Code) and\n  .agents/skills/givemotion (Codex), and adds a givemotion section to AGENTS.md (Cursor and other agents).\n  Run it again after updating givemotion; `givemotion doctor` says when the installed pack is older.',
+  skill: 'givemotion skill [dir]\n  Installs the skill pack (SKILL.md + references/) to .claude/skills/givemotion (Claude Code) and\n  .agents/skills/givemotion (Codex), and adds a givemotion section to AGENTS.md (Cursor and other agents).\n  --global: install to ~/.claude/skills and ~/.agents/skills, for every project (no AGENTS.md).\n  Run it again after updating givemotion; `givemotion doctor` says when the installed pack is older.',
   add: 'givemotion add <block> [more…] [--dir blocks]',
   blocks: 'givemotion blocks [--json]',
   bench: 'givemotion bench [file.html] [--workers n] [--json]',
 };
 
-const BOOLS = ['json', 'sheets', 'audio', 'motion', 'cache', 'grid', 'force', 'transparent', 'muted', 'fast', 'transitions', 'hardware', 'quiet', 'reuse', 'open', 'sheetOnly', 'help', 'version', 'lossless', 'verbose', 'yes'];
+const BOOLS = ['json', 'sheets', 'audio', 'motion', 'cache', 'grid', 'force', 'transparent', 'muted', 'fast', 'transitions', 'hardware', 'quiet', 'reuse', 'open', 'sheetOnly', 'help', 'version', 'lossless', 'verbose', 'yes', 'global'];
 
 async function main() {
   // Ctrl+C or a kill ends through exit(), which closes this process's browsers and encoders and removes its temporary
@@ -248,6 +252,7 @@ async function cmdRender(args) {
       for (const w of summary.warnings) console.error(`⚠ [${w.code}] ${w.message}${w.selector ? ' (' + w.selector + ')' : ''}`);
       for (const e of summary.pageErrors) console.error(`⚠ page ${e.code}: ${e.message}`);
     }
+    if (!jsonl) printSkillNote(args);
   } catch (e) {
     if (jsonl) { jsonl({ event: 'error', message: e.message, issues: e.issues ? e.issues.filter((i) => i.severity === 'error') : undefined }); if (!args.json) { process.exitCode = 1; return; } }
     fail(e, jsonl ? { ...args, progress: null } : args); // (the error event is already out)
@@ -283,6 +288,7 @@ async function cmdStill(args) {
       console.error(`wrote ${shortPath(out)} (t=${t}s)`);
       if (problems.length) console.error(`⚠ the page has ${problems.length} problem${problems.length > 1 ? 's' : ''} (run check for details): ${problems.slice(0, 3).map((p) => p.message).join(' | ')}`);
     }
+    printSkillNote(args);
   } catch (e) { fail(e, args); }
 }
 
@@ -299,6 +305,7 @@ async function cmdSnapshot(args) {
       if (r.files.length) console.log(`frames (${r.files.length}): ${r.files.map((f) => shortPath(f)).slice(0, 6).join(', ')}${r.files.length > 6 ? ', …' : ''}`);
       if (r.problems && r.problems.length) console.log(`⚠ the page has ${r.problems.length} problem${r.problems.length > 1 ? 's' : ''} (run check for details): ${r.problems.slice(0, 3).map((p) => p.message).join(' | ')}`);
     }
+    printSkillNote(args);
   } catch (e) { fail(e, args); }
 }
 
@@ -320,8 +327,7 @@ async function cmdCheck(args) {
     const rep = await check(inputOf(args), { ...commonOpts(args), transparent: args.transparent, contrastSamples: args.samples ? +args.samples : undefined, at: args.at, from: args.from, to: args.to, fast: args.fast, safeZone: args.safeZone, workers: args.workers ? +args.workers : undefined });
     if (args.json) console.log(JSON.stringify(rep, null, 2));
     else console.log(formatReport(rep, { file: inputOf(args) }));
-    const note = staleSkillNote(dirname(resolve(inputOf(args))));
-    if (note) console.error(note);
+    printSkillNote(args);
     if (!rep.ok) process.exitCode = 1;
   } catch (e) { fail(e, args); }
 }
@@ -581,11 +587,17 @@ function installSkill(dir, quiet) {
       else copyFileSync(join(SKILL_SRC, f), d);
     }
   }
-  const how = writeAgents(dir);
-  if (!quiet) console.log(`installed the givemotion skill ${pkg.version} (${files.length} files) to\n${targets.map((t) => '  ' + (shortPath(t) || '.') + '/').join('\n')}\nand ${how} ${shortPath(join(dir, 'AGENTS.md'))}`);
+  // in the home folder the pack serves every project (~/.claude/skills, ~/.agents/skills); an AGENTS.md there would not
+  const home = resolve(dir) === resolve(homedir());
+  const how = home ? null : writeAgents(dir);
+  if (!quiet) console.log(`installed the givemotion skill ${pkg.version} (${files.length} files) to
+${targets.map((t) => '  ' + (shortPath(t) || '.') + '/').join('\n')}${how ? `\nand ${how} ${shortPath(join(dir, 'AGENTS.md'))}` : home ? '\nfor every project of this user' : ''}
+
+Agent sessions pick up skills when they start; to use it in the current one, open ${shortPath(join(targets[0], 'SKILL.md'))}.
+Docs: ${SITE}  ·  Source: ${REPO}`);
   return { files, targets };
 }
-async function cmdSkill(args) { installSkill(resolve(args._[0] || '.'), false); }
+async function cmdSkill(args) { installSkill(args.global ? homedir() : resolve(args._[0] || '.'), false); }
 
 // Installed copies of the pack under these folders: [{ dir, version }]
 function installedSkills(dirs) {
@@ -596,16 +608,40 @@ function installedSkills(dirs) {
   }
   return found;
 }
-// One line for `check` when the nearest installed pack (from the composition's folder up) is from another version.
-function staleSkillNote(fromDir) {
+// The givemotion Claude Code plugin, when installed (it carries the same pack): a plugin key "givemotion@…"
+// in installed_plugins.json of the Claude config folder.
+function pluginInstalled() {
+  for (const cfg of new Set([process.env.CLAUDE_CONFIG_DIR, join(homedir(), '.claude')].filter(Boolean))) {
+    try {
+      const reg = JSON.parse(readFileSync(join(cfg, 'plugins', 'installed_plugins.json'), 'utf8'));
+      if (Object.keys(reg.plugins || reg).some((k) => k.startsWith('givemotion@'))) return true;
+    } catch (e) {}
+  }
+  return false;
+}
+// A short note for check, render, snapshot and still: the nearest installed pack (the composition's folder up to the
+// home folder) is from another version, or a tip that the skill exists when there is none.
+// GIVEMOTION_NO_SKILL_NOTE=1 turns it off.
+function skillNote(fromDir) {
+  if (process.env.GIVEMOTION_NO_SKILL_NOTE) return null;
   for (let d = resolve(fromDir); ; d = dirname(d)) {
     const s = installedSkills([d]);
     if (s.length) {
       const old = s.find((x) => x.version !== pkg.version);
       return old ? `note: the givemotion skill in ${shortPath(old.dir)} is ${old.version ? 'version ' + old.version : 'from an older version'}, the engine is ${pkg.version}: run \`npx givemotion skill ${shortPath(d) || '.'}\` to update it.` : null;
     }
-    if (dirname(d) === d || d === homedir()) return null;
+    if (dirname(d) === d || d === homedir()) break;
   }
+  if (installedSkills([homedir()]).length || pluginInstalled()) return null;
+  return `tip: the givemotion skill is not installed here. It covers the composition format, motion craft and what check looks for,
+  and videos made with it come out much better. \`npx givemotion skill\` installs it (\`--global\` for every project);
+  the copy in this package is at ${shortPath(join(SKILL_SRC, 'SKILL.md'))}.
+  Docs: ${SITE}  ·  Source: ${REPO}  ·  hide this tip: GIVEMOTION_NO_SKILL_NOTE=1`;
+}
+
+function printSkillNote(args) {
+  const note = skillNote(dirname(resolve(inputOf(args))));
+  if (note) console.error(note);
 }
 
 async function cmdInstall() {
@@ -631,11 +667,12 @@ async function cmdDoctor() {
   console.log(`cache       ${CACHE_DIR}`);
   // the AI skill pack installed in this project (or for the user) should match this engine
   const skills = installedSkills([...new Set([process.cwd(), homedir()])]);
-  if (!skills.length) console.log('skill       not installed here → `npx givemotion skill` (or `npx givemotion init`)');
+  if (!skills.length && !pluginInstalled()) console.log('skill       not installed here → `npx givemotion skill` (this project) or `npx givemotion skill --global` (every project)');
   for (const k of skills) {
     const same = k.version === pkg.version, here = !relative(process.cwd(), k.dir).startsWith('..');
     console.log(`skill       ${k.version || 'unversioned'}  ${shortPath(k.dir)}  ${same ? '(same as the engine)' : `⚠ the engine is ${pkg.version}: run \`npx givemotion skill${here ? '' : ' ' + dirname(dirname(dirname(k.dir)))}\` to update it`}`);
   }
+  console.log(`docs        ${SITE}  ·  ${REPO}`);
   if (!c || !f) process.exitCode = 1;
 }
 

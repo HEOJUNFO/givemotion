@@ -94,6 +94,9 @@ Then ask for changes the way you would ask a motion designer: *"make the title b
 # Installs .claude/skills/givemotion/ (Claude Code), .agents/skills/givemotion/ (Codex), and AGENTS.md (Cursor & others)
 npx givemotion skill
 
+# Or once for every project on this machine (~/.claude/skills, ~/.agents/skills)
+npx givemotion skill --global
+
 # Or as a Claude Code plugin:
 /plugin marketplace add givemotion/givemotion
 /plugin install givemotion@givemotion
@@ -101,6 +104,8 @@ npx givemotion skill
 # Or with the Skills CLI:
 npx skills add givemotion/givemotion
 ```
+
+**Using an agent?** `npm install givemotion` installs the engine; the skill is a separate step: `npx givemotion skill` (or `--global`). It covers the composition format, motion craft and the checks, and agents make much better videos with it. Until it is installed, `check`, `snapshot` and `render` show a short tip with the path to the copy inside the package. Docs: [givemotion.org](https://givemotion.org) · source: [github.com/givemotion/givemotion](https://github.com/givemotion/givemotion).
 
 **You need:** Node.js 20+ and `ffmpeg`. Chrome is found on your machine or downloaded for you (`npx givemotion install`). Run `npx givemotion doctor` to check your setup and skill version.
 
@@ -286,7 +291,7 @@ Full reference: [`skills/givemotion/SKILL.md`](skills/givemotion/SKILL.md) and [
 | Command | What it does |
 |---|---|
 | `init [dir]` | New project: starter video, agent instructions, `AGENTS.md` |
-| `skill [dir]` | Add or update the agent instructions in an existing project |
+| `skill [dir]` | Add or update the agent instructions in an existing project (`--global`: for every project) |
 | `dev [file]` | Live preview with a timeline, scrubbing, frame stepping and sound |
 | `render [file] -o out.mp4` | Render to `.mp4`, `.webm`, `.mov` (ProRes 4444), `.gif`, PNG frames, or audio only (`.mp3`/`.wav`/`.m4a`) |
 | `still [file] -t 2.5 -o f.png` | Render one exact frame |
